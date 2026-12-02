@@ -66,11 +66,11 @@ async function events() {
   const fs = await getFs();
   const l = fs ? (await list(fs, 'events')).filter(x => (x.status || 'upcoming') === E[0]).sort(newest) : [];
   $('pc').innerHTML = pills(EVS, s => `events.html?s=${s}`, E[0]) + (l.length
-    ? `<div class="evs" id="evs">${l.map((x, i) => `<article class="ev"><img src="${x.poster}" alt="${esc(x.title)} poster" data-i="${i}" loading="lazy"><div class="evb"><h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${safeUrl(x.youtube) ? `<a class="btn yt" href="${esc(safeUrl(x.youtube))}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}</div></article>`).join('')}</div>`
+    ? `<div class="evs" id="evs">${l.map((x, i) => `<article class="ev">${x.poster ? `<img src="${x.poster}" alt="${esc(x.title)} poster" data-i="${i}" loading="lazy">` : ''}<div class="evb"><h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${x.chunks > 0 ? `<button class="btn" type="button" data-pdf="${esc(x.id)}">View PDF →</button>` : ''}${safeUrl(x.youtube) ? `<a class="btn yt" href="${esc(safeUrl(x.youtube))}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}</div></article>`).join('')}</div>`
     : `<p class="empty">${EMPTY[E[0]]}</p>`)
     + '<p style="margin-top:26px"><a class="btn yt" href="https://youtube.com/@hindustanazharifoundation?si=QUjRB6jg6p4l9Pss" target="_blank" rel="noopener">Visit our YouTube channel</a></p>';
   const g = $('evs');
-  if (g) g.onclick = e => { const im = e.target.closest('img[data-i]'); if (im) openOne(im.src, l[+im.dataset.i].title); };
+  if (g) g.onclick = e => { const pb = e.target.closest('[data-pdf]'); if (pb) return openPdf('events', pb.dataset.pdf); const im = e.target.closest('img[data-i]'); if (im) openOne(im.src, l[+im.dataset.i].title); };
   reveal();
 }
 

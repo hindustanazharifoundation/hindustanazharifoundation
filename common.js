@@ -89,7 +89,7 @@ ${dd('About', [[h + '#about', 'About HAF'], ...TEAMS.map(t => [`team.html?t=${t[
 ${dd('Our Work', WORK.map(w => [`work.html?w=${w[0]}`, w[1]]))}
 ${dd('Events', EVS.map(e => [`events.html?s=${e[0]}`, e[1]]))}
 ${dd('Gallery', GAL.map(g => [`gallery.html?c=${g[0]}`, g[1]]))}
-<a class="l" href="partners.html" title="Our Supporters &amp; Partners">Partners</a>
+<a class="l" href="${h}#valued" title="Our Supporters &amp; Partners">Partners</a>
 <a class="l" href="legal.html" title="Legal &amp; Compliance">Legal</a>
 <span class="soc"><a href="https://www.instagram.com/hindustanazharifoundation" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a><a href="https://www.facebook.com/share/1JaBMzHNDM/" target="_blank" rel="noopener" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a><a href="https://wa.me/917278904786?text=Hello%20Hindustan%20Azhari%20Foundation" target="_blank" rel="noopener" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a><a href="https://youtube.com/@hindustanazharifoundation?si=QUjRB6jg6p4l9Pss" target="_blank" rel="noopener" aria-label="YouTube"><svg><use href="#i-yt"/></svg></a></span>
 <a class="btn" href="${h}#contact">Contact us</a></div>

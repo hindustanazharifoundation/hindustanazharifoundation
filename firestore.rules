@@ -58,10 +58,16 @@ service cloud.firestore {
     }
     match /events/{id} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['poster','title','desc','youtube','status','createdAt'])
+      allow create, update: if request.resource.data.keys().hasOnly(['poster','title','desc','youtube','status','fileName','size','chunks','createdAt'])
         && request.resource.data.title is string && request.resource.data.title.size() < 150
         && (!('poster' in request.resource.data) || request.resource.data.poster.size() < 1000000);
       allow delete: if true;
+      match /chunks/{cid} {
+        allow read: if true;
+        allow create, update: if request.resource.data.keys().hasOnly(['i','d'])
+          && request.resource.data.d is string && request.resource.data.d.size() < 900000;
+        allow delete: if true;
+      }
     }
     match /people/{id} {
       allow read: if true;
