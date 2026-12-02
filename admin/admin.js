@@ -49,7 +49,7 @@ async function init() {
   // ---- tabs
   document.querySelectorAll('.t').forEach(b => b.onclick = () => {
     document.querySelectorAll('.t').forEach(x => x.classList.toggle('on', x === b));
-    ['ph', 'tm', 'wk', 'ev', 'proj', 'ar', 'lg', 'fp', 'vm', 'pt', 'sug'].forEach(id => $(id).hidden = id !== b.dataset.t);
+    ['ph', 'tm', 'wk', 'ev', 'proj', 'ar', 'lg', 'fp', 'pt', 'sug'].forEach(id => $(id).hidden = id !== b.dataset.t);
   });
 
   // ---- photos: shrink in the browser, store inside Firestore (no paid Storage plan needed)
@@ -200,37 +200,45 @@ async function init() {
     }
   };
 
-  // ---- valuable members and supporters/partners (simple lists)
-  function crud(col, listId, msgId, fields, need) {
-    async function load() {
-      const s = await getDocs(collection(db, col));
-      const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-      $(listId).innerHTML = l.length ? l.map(x => `<div class="mrow" data-id="${x.id}"><div class="row cr">${fields.map(f => `<input data-k="${f.k}" type="${f.type || 'text'}" value="${esc(x[f.k] ?? '')}" placeholder="${f.ph}" aria-label="${f.ph}">`).join('')}<button class="b s" data-save>Save</button><button class="b s d" data-rm>Delete</button></div></div>`).join('') : '<p class="mut">Nothing added yet.</p>';
-    }
-    $(listId).onclick = async e => {
-      const row = e.target.closest('.mrow'); if (!row) return; const id = row.dataset.id;
-      if (e.target.hasAttribute('data-save')) {
-        const data = {}; row.querySelectorAll('input').forEach(i => { data[i.dataset.k] = i.type === 'number' ? (+i.value || 10) : i.value.trim(); });
-        if (!need.some(k => data[k])) return say(msgId, 'Fill at least: ' + need.join(' or ') + '.', true);
-        await updateDoc(doc(db, col, id), data); say(msgId, 'Saved.'); load();
-      } else if (e.target.hasAttribute('data-rm') && confirm('Delete this entry?')) {
-        await deleteDoc(doc(db, col, id)); say(msgId, 'Deleted.'); load();
-      }
-    };
-    return { load, async add(data) { await addDoc(collection(db, col), data); say(msgId, 'Added.'); load(); } };
-  }
-  const VM = crud('vmembers', 'vlist', 'vmsg', [{ k: 'name', ph: 'Name' }, { k: 'order', ph: 'Order', type: 'number' }], ['name']);
-  const PT = crud('partners', 'ptlist', 'ptmsg', [{ k: 'name', ph: 'Name (optional)' }, { k: 'company', ph: 'Company name (optional)' }, { k: 'order', ph: 'Order', type: 'number' }], ['name', 'company']);
-  $('vadd').onclick = async () => {
-    const name = $('vn').value.trim(); if (!name) return say('vmsg', 'Enter a name.', true);
-    await VM.add({ name, order: +$('vo').value || 10 }); $('vn').value = '';
-  };
+  // ---- supporters & partners (name/company optional, logo shown as a circle on the home page)
   $('ptadd').onclick = async () => {
-    const name = $('ptn').value.trim(), company = $('ptc').value.trim();
+    const name = $('ptn').value.trim(), company = $('ptc').value.trim(), f = $('ptf').files[0];
     if (!name && !company) return say('ptmsg', 'Enter a name or a company name.', true);
-    await PT.add({ name, company, order: +$('pto').value || 10 }); $('ptn').value = ''; $('ptc').value = '';
+    $('ptadd').disabled = true; say('ptmsg', 'Saving…');
+    try {
+      const data = { name, company, order: +$('pto').value || 10, createdAt: serverTimestamp() };
+      if (f) data.logo = await shrink(f, 500);
+      await addDoc(collection(db, 'partners'), data);
+      $('ptn').value = ''; $('ptc').value = ''; $('ptf').value = ''; say('ptmsg', 'Added.');
+    } catch (e) { console.error(e); say('ptmsg', 'Could not save. Check your internet and Firestore rules, then try again.', true); }
+    $('ptadd').disabled = false; loadPartners();
   };
-  loadEvents(); VM.load(); PT.load();
+  async function loadPartners() {
+    let l = [];
+    try { l = (await getDocs(collection(db, 'partners'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999)); }
+    catch (e) { console.error(e); say('ptmsg', 'Could not load. Publish the latest firestore.rules and refresh.', true); }
+    $('ptlist').innerHTML = l.length ? l.map(x => `<div class="evrow" data-id="${x.id}">${x.logo ? `<img src="${x.logo}" alt="" style="object-fit:contain;background:#fff">` : '<div class="mut">No logo</div>'}<div>
+      <div class="row cr"><input class="ptn" value="${esc(x.name)}" placeholder="Name" aria-label="Name"><input class="ptc" value="${esc(x.company)}" placeholder="Company" aria-label="Company"><input class="pto" type="number" value="${x.order ?? 10}" aria-label="Order"></div>
+      <input class="ptf" type="file" accept="image/*" aria-label="New logo">
+      <div class="btns"><button class="b s" data-ptsave>Save</button>${x.logo ? '<button class="b s" data-ptrmlogo>Remove logo</button>' : ''}<button class="b s d" data-ptrm>Delete</button></div></div></div>`).join('') : '<p class="mut">Nothing added yet.</p>';
+  }
+  $('ptlist').onclick = async e => {
+    const row = e.target.closest('.evrow'); if (!row) return; const id = row.dataset.id;
+    try {
+      if (e.target.hasAttribute('data-ptsave')) {
+        const name = row.querySelector('.ptn').value.trim(), company = row.querySelector('.ptc').value.trim();
+        if (!name && !company) return say('ptmsg', 'Enter a name or a company name.', true);
+        const upd = { name, company, order: +row.querySelector('.pto').value || 10 };
+        const f = row.querySelector('.ptf').files[0]; if (f) upd.logo = await shrink(f, 500);
+        await updateDoc(doc(db, 'partners', id), upd); say('ptmsg', 'Saved.'); loadPartners();
+      } else if (e.target.hasAttribute('data-ptrmlogo') && confirm('Remove this logo?')) {
+        await updateDoc(doc(db, 'partners', id), { logo: deleteField() }); say('ptmsg', 'Logo removed.'); loadPartners();
+      } else if (e.target.hasAttribute('data-ptrm') && confirm('Delete this partner?')) {
+        await deleteDoc(doc(db, 'partners', id)); say('ptmsg', 'Deleted.'); loadPartners();
+      }
+    } catch (err) { console.error(err); say('ptmsg', 'Could not save. Try again.', true); }
+  };
+  loadEvents(); loadPartners();
 
   // ---- future plans: image + project PDF (one document: site/future, PDF pieces in site/future/chunks)
   const FP = doc(db, 'site', 'future'), FP_CAP = 'Concept design of our planned HAF Kidzee centre';
@@ -409,7 +417,34 @@ async function init() {
     try { await deleteDoc(doc(db, 'work', $('wsel').value)); say('wmsg', 'Reset.'); } catch (e) { console.error(e); say('wmsg', 'Could not reset.', true); }
     loadWork();
   };
+  $('wsel').addEventListener('change', loadWorkPhotos);
   loadWork();
+
+  // ---- photos for each Our Work page (collection "workphotos", tagged by page slug)
+  $('wpup').onclick = async () => {
+    const files = [...$('wpf').files];
+    if (!files.length) return say('wpmsg', 'Choose at least one photo.', true);
+    $('wpup').disabled = true; let ok = 0;
+    for (const [i, f] of files.entries()) {
+      say('wpmsg', `Uploading ${i + 1} of ${files.length}…`);
+      try { await addDoc(collection(db, 'workphotos'), { data: await shrink(f), work: $('wsel').value, createdAt: serverTimestamp() }); ok++; }
+      catch (e) { console.error(e); say('wpmsg', `Could not upload "${f.name}": ${e.message}`, true); }
+    }
+    $('wpup').disabled = false; $('wpf').value = '';
+    if (ok === files.length) say('wpmsg', `Done. ${ok} photo(s) uploaded.`);
+    loadWorkPhotos();
+  };
+  async function loadWorkPhotos() {
+    let l = [];
+    try { l = (await getDocs(collection(db, 'workphotos'))).docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.work === $('wsel').value).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9)); }
+    catch (e) { console.error(e); say('wpmsg', 'Could not load. Publish the latest firestore.rules and refresh.', true); }
+    $('wplist').innerHTML = l.length ? l.map(p => `<div class="ph"><img src="${p.data}" alt=""><div>&nbsp;<button class="b d" data-wpdel="${p.id}">Delete</button></div></div>`).join('') : '<p class="mut">No photos on this page yet.</p>';
+  }
+  $('wplist').onclick = async e => {
+    const id = e.target.dataset.wpdel; if (!id || !confirm('Delete this photo from the site?')) return;
+    await deleteDoc(doc(db, 'workphotos', id)); loadWorkPhotos();
+  };
+  loadWorkPhotos();
 
   // ---- Legal & Compliance details (site/legal)
   const LG = doc(db, 'site', 'legal');
