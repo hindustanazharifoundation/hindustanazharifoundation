@@ -1,0 +1,139 @@
+import { $, esc, qs, mountChrome, reveal, openPhotos, openOne, getFs, list, openPdf, safeUrl, moreBtn, byOrder, newest } from './common.js';
+import { TEAMS, GAL, WORK, EVS, LEGAL } from './site-data.js';
+mountChrome(false);
+
+const setHead = (title, sub, crumb) => {
+  $('ph').textContent = title; $('pp').textContent = sub || '';
+  document.title = title + ' – Hindustan Azhari Foundation';
+  $('cr').innerHTML = '<a href="index.html">Home</a> / ' + esc(crumb);
+};
+const pills = (items, href, active) => `<nav class="pills" aria-label="Pages">${items.map(([s, l]) => `<a class="pill${s === active ? ' on' : ''}" href="${href(s)}">${esc(l)}</a>`).join('')}</nav>`;
+const paras = t => String(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
+const byTitle = (a, b) => String(b.title).localeCompare(String(a.title), undefined, { numeric: true });
+
+// ---- photo grid with lightbox (first 15 + View more)
+function photoGrid(photos, limit) {
+  const g = $('gal'); let all = false;
+  const arr = photos.map(p => ({ src: p.data, alt: p.caption || 'Gallery photo', cap: p.caption || '' }));
+  const draw = () => {
+    const shown = all ? arr : arr.slice(0, limit);
+    g.innerHTML = shown.map((p, i) => `<button class="${i % 7 === 0 ? 'w t' : i % 7 === 3 ? 'w' : ''}" data-i="${i}" aria-label="Open photo ${i + 1}"><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy"></button>`).join('');
+    moreBtn('more-gal', all ? 0 : arr.length - shown.length); reveal();
+  };
+  g.onclick = e => { const b = e.target.closest('button'); if (b) openPhotos(arr, +b.dataset.i); };
+  $('more-gal').onclick = e => { if (e.target.closest('button')) { all = true; draw(); } };
+  draw();
+}
+
+// ---- About: team pages
+const DEFAULT_MGMT = [{ name: 'Aqib Rashid', desc: 'President' }, { name: 'Mohammed Asif', desc: 'Secretary' }, { name: 'Md Safee Khan', desc: 'Treasurer' }];
+const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+async function team() {
+  const T = TEAMS.find(x => x[0] === qs('t')) || TEAMS[0];
+  setHead(T[1], T[2], 'About');
+  const fs = await getFs();
+  let l = fs ? (await list(fs, 'people')).filter(x => x.group === T[0]).sort(byOrder) : [];
+  if (!l.length && T[0] === 'management') l = DEFAULT_MGMT;
+  $('pc').innerHTML = pills(TEAMS, s => `team.html?t=${s}`, T[0]) + (l.length
+    ? `<div class="tgrid" id="tg">${l.map((x, i) => `<article class="tc">${x.photo ? `<img class="tph" src="${x.photo}" alt="${esc(x.name)}" data-i="${i}" loading="lazy">` : `<div class="tph ini" aria-hidden="true">${esc(ini(x.name))}</div>`}<div class="tb"><h3>${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div></article>`).join('')}</div>`
+    : '<p class="empty">Details coming soon.</p>');
+  const tg = $('tg');
+  if (tg) tg.onclick = e => { const im = e.target.closest('img[data-i]'); if (im) openOne(im.src, l[+im.dataset.i].name); };
+  reveal();
+}
+
+// ---- Our Work pages
+async function work() {
+  const W = WORK.find(x => x[0] === qs('w')) || WORK[0];
+  setHead(W[1], '', 'Our Work');
+  const fs = await getFs(); let desc = W[2], photos = [];
+  if (fs) {
+    try { const s = await fs.getDoc(fs.doc(fs.db, 'work', W[0])); if (s.exists() && s.data().desc) desc = s.data().desc; } catch (e) { console.error(e); }
+    if (W[3]) photos = (await list(fs, 'gallery')).filter(p => p.cat === W[3]).sort(newest);
+  }
+  $('pc').innerHTML = pills(WORK, s => `work.html?w=${s}`, W[0]) + `<div class="wtext">${paras(desc)}</div>`
+    + (photos.length ? `<h2 class="mh">Photos</h2><div class="gal" id="gal"></div><div class="more" id="more-gal"></div><p><a class="btn" href="gallery.html?c=${W[3]}">Open full gallery →</a></p>` : '')
+    + `<p style="margin-top:26px"><a class="btn" href="index.html#csr">Partner with us</a> <a class="btn o" style="color:var(--navy)" href="index.html#contact">Get in touch</a></p>`;
+  if (photos.length) photoGrid(photos, 8);
+  reveal();
+}
+
+// ---- Events (upcoming / ongoing / completed)
+const EMPTY = { upcoming: 'Upcoming programmes will be announced here soon. Stay tuned!', ongoing: 'There are no ongoing programmes right now.', completed: 'Completed programmes will appear here.' };
+async function events() {
+  const E = EVS.find(x => x[0] === qs('s')) || EVS[0];
+  setHead(E[1], E[2], 'Events');
+  const fs = await getFs();
+  const l = fs ? (await list(fs, 'events')).filter(x => (x.status || 'upcoming') === E[0]).sort(newest) : [];
+  $('pc').innerHTML = pills(EVS, s => `events.html?s=${s}`, E[0]) + (l.length
+    ? `<div class="evs" id="evs">${l.map((x, i) => `<article class="ev"><img src="${x.poster}" alt="${esc(x.title)} poster" data-i="${i}" loading="lazy"><div class="evb"><h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${safeUrl(x.youtube) ? `<a class="btn yt" href="${esc(safeUrl(x.youtube))}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}</div></article>`).join('')}</div>`
+    : `<p class="empty">${EMPTY[E[0]]}</p>`)
+    + '<p style="margin-top:26px"><a class="btn yt" href="https://youtube.com/@hindustanazharifoundation?si=QUjRB6jg6p4l9Pss" target="_blank" rel="noopener">Visit our YouTube channel</a></p>';
+  const g = $('evs');
+  if (g) g.onclick = e => { const im = e.target.closest('img[data-i]'); if (im) openOne(im.src, l[+im.dataset.i].title); };
+  reveal();
+}
+
+// ---- Gallery (one page per programme)
+async function gallery() {
+  const C = GAL.find(x => x[0] === qs('c')) || GAL[0];
+  setHead(C[1], 'Moments from our ' + C[1].toLowerCase() + ' programmes. Tap any photo to enlarge.', 'Gallery');
+  const fs = await getFs();
+  const l = fs ? (await list(fs, 'gallery')).filter(p => p.cat === C[0]).sort(newest) : [];
+  $('pc').innerHTML = pills(GAL, s => `gallery.html?c=${s}`, C[0]) + (l.length ? '<div class="gal" id="gal"></div><div class="more" id="more-gal"></div>' : '<p class="empty">Photos coming soon.</p>')
+    + '<p style="margin-top:26px"><a class="btn ig" href="https://www.instagram.com/hindustanazharifoundation" target="_blank" rel="noopener">See more on Instagram</a> <a class="btn fb" href="https://www.facebook.com/share/1JaBMzHNDM/" target="_blank" rel="noopener">Follow on Facebook</a></p>';
+  if (l.length) photoGrid(l, 15);
+  reveal();
+}
+
+// ---- Supporters & Partners
+async function partners() {
+  setHead('Our Supporters & Partners', 'Thank you to everyone who stands with us in serving humanity.', 'Supporters & Partners');
+  const fs = await getFs();
+  const l = fs ? (await list(fs, 'partners')).sort(byOrder) : [];
+  $('pc').innerHTML = (l.length ? `<div class="team">${l.map(x => `<div class="p"><h3>${esc(x.name || x.company)}</h3>${x.name && x.company ? `<span>${esc(x.company)}</span>` : ''}</div>`).join('')}</div>` : '<p class="empty">Our supporters and partners will be listed here soon.</p>')
+    + '<p style="margin-top:30px"><a class="btn" href="index.html#csr">Become a partner</a></p>';
+  reveal();
+}
+
+// ---- Legal & Compliance
+function reportBlock(items, gid, mid) {
+  const g = $(gid); let all = false;
+  const draw = () => {
+    if (!items.length) { g.innerHTML = '<p class="empty">Reports will be published here soon.</p>'; moreBtn(mid, 0); return; }
+    const shown = all ? items : items.slice(0, 2);
+    g.innerHTML = shown.map(p => `<button class="pj" data-id="${esc(p.id)}"><span class="pdf">PDF</span><span class="pt">${esc(p.title)}</span><span class="go">View report →</span></button>`).join('');
+    moreBtn(mid, all ? 0 : items.length - shown.length); reveal();
+  };
+  g.onclick = e => { const b = e.target.closest('.pj'); if (b) openPdf('reports', b.dataset.id); };
+  $(mid).onclick = e => { if (e.target.closest('button')) { all = true; draw(); } };
+  draw();
+}
+async function legal() {
+  setHead('Legal & Compliance', 'Our registrations and financial reports, shared openly.', 'Legal & Compliance');
+  const fs = await getFs(); let saved = {}, reps = [];
+  if (fs) {
+    try { const s = await fs.getDoc(fs.doc(fs.db, 'site', 'legal')); if (s.exists()) saved = s.data().legal || {}; } catch (e) { console.error(e); }
+    reps = (await list(fs, 'reports')).sort(byTitle);
+  }
+  const val = ([k, , d]) => String(saved[k] || '').trim() || d;
+  const L = Object.fromEntries(LEGAL.map(x => [x[0], x]));
+  const card = k => { const v = val(L[k]); return `<div class="dc"><b>${esc(L[k][1])}</b>${v ? `<span>${esc(v)}</span>` : '<span class="na">Details will be updated soon</span>'}</div>`; };
+  $('pc').innerHTML = `
+<h2 class="lh"><span>01</span>Organisation Registration</h2>
+<div class="dgrid">${card('trust')}${card('pan')}</div>
+<h2 class="lh"><span>02</span>Government Registrations</h2>
+<div class="dgrid">${['darpan', 'r12a', 'r80g', 'csr', 'fcra'].map(card).join('')}</div>
+<h2 class="lh"><span>03</span>Financial Compliance</h2>
+<h3 class="lsub">Annual Audit Reports</h3>
+<div class="projs" id="aud"></div><div class="more" id="more-aud"></div>
+<h3 class="lsub">Annual Financial Reports</h3>
+<p>This report is not just paper. It is the trust of those who believed in us.</p>
+<blockquote>Every donation accounted for. Every expense answered. That is why we are transparent.</blockquote>
+<div class="projs" id="fin"></div><div class="more" id="more-fin"></div>`;
+  reportBlock(reps.filter(r => r.type === 'audit'), 'aud', 'more-aud');
+  reportBlock(reps.filter(r => r.type !== 'audit'), 'fin', 'more-fin');
+  reveal();
+}
+
+({ team, work, events, gallery, partners, legal })[document.body.dataset.page]();
