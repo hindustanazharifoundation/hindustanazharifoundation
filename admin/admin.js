@@ -31,7 +31,6 @@ async function init() {
   const { getFirestore, collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, deleteField, doc, serverTimestamp } = fs;
   const db = getFirestore(initializeApp(firebaseConfig));
 
-  loadProjects();
   loadSug();
   async function loadSug() {
     say('smsg', '');
@@ -49,7 +48,7 @@ async function init() {
   // ---- tabs
   document.querySelectorAll('.t').forEach(b => b.onclick = () => {
     document.querySelectorAll('.t').forEach(x => x.classList.toggle('on', x === b));
-    ['ph', 'tm', 'wk', 'ev', 'proj', 'ar', 'lg', 'fp', 'pt', 'sug'].forEach(id => $(id).hidden = id !== b.dataset.t);
+    ['ph', 'tm', 'wk', 'ev', 'ar', 'lg', 'fp', 'pt', 'sug'].forEach(id => $(id).hidden = id !== b.dataset.t);
   });
 
   // ---- photos: shrink in the browser, store inside Firestore (no paid Storage plan needed)
@@ -115,101 +114,91 @@ async function init() {
   };
   loadPhotos();
 
-  // ---- projects (PDF split into 600 KB pieces, stored in Firestore)
+  // ---- PDF helpers (PDF split into 600 KB pieces, stored in Firestore)
   const CHUNK = 600000, MAXPDF = 10 * 1024 * 1024;
   const readB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
   const mb = n => (n / 1048576).toFixed(1) + ' MB';
-  async function wipeChunks(id) {
-    const s = await getDocs(collection(db, 'projects', id, 'chunks'));
-    for (const d of s.docs) await deleteDoc(d.ref);
-  }
-  $('pup').onclick = async () => {
-    const title = $('pn').value.trim(), f = $('pf').files[0];
-    if (!title) return say('pmsg', 'Enter the project name.', true);
-    if (!f) return say('pmsg', 'Choose a PDF file.', true);
-    if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return say('pmsg', 'Only PDF files are allowed.', true);
-    if (f.size > MAXPDF) return say('pmsg', `This PDF is ${mb(f.size)}. Please compress it below 10 MB (ilovepdf.com / smallpdf.com) and try again.`, true);
-    $('pup').disabled = true;
-    const ref = doc(collection(db, 'projects')), n = Math.ceil(f.size / CHUNK);
-    try {
-      for (let i = 0; i < n; i++) {
-        say('pmsg', `Uploading part ${i + 1} of ${n}…`);
-        const d = await readB64(f.slice(i * CHUNK, (i + 1) * CHUNK));
-        await setDoc(doc(db, 'projects', ref.id, 'chunks', String(i).padStart(3, '0')), { i, d });
-      }
-      await setDoc(ref, { title, date: $('pdt').value.trim(), desc: $('pds').value.trim(), fileName: f.name, size: f.size, chunks: n, createdAt: serverTimestamp() });
-      $('pn').value = ''; $('pdt').value = ''; $('pds').value = ''; $('pf').value = '';
-      say('pmsg', 'Done. Project added to the site.');
-    } catch (e) {
-      console.error(e); try { await wipeChunks(ref.id); } catch (_) {}
-      say('pmsg', 'Upload failed. Check your internet and Firestore rules, then try again.', true);
-    }
-    $('pup').disabled = false; loadProjects();
-  };
-  async function loadProjects() {
-    const s = await getDocs(collection(db, 'projects'));
-    const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9));
-    $('pjlist').innerHTML = l.length ? l.map(p => `<div class="pjrow" data-id="${p.id}"><div class="row">
-      <input class="pt" value="${esc(p.title)}" aria-label="Project name"><input class="pdt" value="${esc(p.date)}" placeholder="Date" aria-label="Date">
-      <button class="b s" data-psave>Save</button><button class="b s d" data-prm>Delete</button></div>
-      <input class="pds" value="${esc(p.desc)}" placeholder="Short description" aria-label="Description"><small>${esc(p.fileName)} · ${mb(p.size || 0)}</small></div>`).join('') : '<p class="mut">No projects yet.</p>';
-  }
-  $('pjlist').onclick = async e => {
-    const row = e.target.closest('.pjrow'); if (!row) return; const id = row.dataset.id;
-    if (e.target.hasAttribute('data-psave')) {
-      await updateDoc(doc(db, 'projects', id), { title: row.querySelector('.pt').value.trim(), date: row.querySelector('.pdt').value.trim(), desc: row.querySelector('.pds').value.trim() });
-      say('pmsg', 'Saved.'); loadProjects();
-    } else if (e.target.hasAttribute('data-prm') && confirm('Delete this project and its PDF?')) {
-      say('pmsg', 'Deleting…'); await wipeChunks(id); await deleteDoc(doc(db, 'projects', id)); say('pmsg', 'Deleted.'); loadProjects();
-    }
-  };
 
-  // ---- programmes & events (poster is shrunk in the browser, like gallery photos)
+  // ---- programmes & events (Upcoming/Ongoing: poster image. Completed: PDF report)
   $('es').innerHTML = opts(EVS.map(e => [e[0], e[1]]));
+  const wipeEv = async id => { const s = await getDocs(collection(db, 'events', id, 'chunks')); for (const d of s.docs) await deleteDoc(d.ref); };
+  const pdfErr = f => (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) ? 'Only PDF files are allowed.' : f.size > MAXPDF ? `This PDF is ${mb(f.size)}. Please compress it below 10 MB (ilovepdf.com / smallpdf.com) and try again.` : '';
+  async function putEvPdf(id, f) {
+    await wipeEv(id);
+    const n = Math.ceil(f.size / CHUNK);
+    for (let i = 0; i < n; i++) {
+      say('emsg', `Uploading PDF part ${i + 1} of ${n}…`);
+      const d = await readB64(f.slice(i * CHUNK, (i + 1) * CHUNK));
+      await setDoc(doc(db, 'events', id, 'chunks', String(i).padStart(3, '0')), { i, d });
+    }
+    return { fileName: f.name, size: f.size, chunks: n };
+  }
+  const evToggle = () => { const c = $('es').value === 'completed'; $('epw').hidden = c; $('epdw').hidden = !c; };
+  $('es').onchange = evToggle; evToggle();
   $('eup').onclick = async () => {
-    const t = $('et').value.trim(), f = $('ep').files[0];
+    const t = $('et').value.trim(), done = $('es').value === 'completed', f = (done ? $('epd') : $('ep')).files[0];
     if (!t) return say('emsg', 'Enter the title.', true);
-    if (!f) return say('emsg', 'Choose a poster image.', true);
+    if (!f) return say('emsg', done ? 'Choose the PDF file for this completed project.' : 'Choose a poster image.', true);
+    if (done && pdfErr(f)) return say('emsg', pdfErr(f), true);
     let y = $('ey').value.trim(); if (y && !/^https?:\/\//i.test(y)) y = 'https://' + y;
     $('eup').disabled = true; say('emsg', 'Uploading…');
+    const ref = doc(collection(db, 'events'));
     try {
-      const poster = await shrink(f);
-      await addDoc(collection(db, 'events'), { poster, title: t, desc: $('ed').value.trim(), youtube: y, status: $('es').value, createdAt: serverTimestamp() });
-      $('et').value = ''; $('ed').value = ''; $('ey').value = ''; $('ep').value = '';
+      const data = { title: t, desc: $('ed').value.trim(), youtube: y, status: $('es').value, createdAt: serverTimestamp() };
+      if (done) Object.assign(data, await putEvPdf(ref.id, f)); else data.poster = await shrink(f);
+      await setDoc(ref, data);
+      $('et').value = ''; $('ed').value = ''; $('ey').value = ''; $('ep').value = ''; $('epd').value = '';
       say('emsg', 'Done. Event added to the site.');
-    } catch (e) { console.error(e); say('emsg', 'Upload failed. Check your internet and Firestore rules, then try again.', true); }
+    } catch (e) { console.error(e); try { await wipeEv(ref.id); } catch (_) {} say('emsg', 'Upload failed. Check your internet and Firestore rules, then try again.', true); }
     $('eup').disabled = false; loadEvents();
   };
+  let EV = [];
+  const evSync = row => { const c = row.querySelector('.es').value === 'completed'; row.querySelector('.evimg').hidden = c; row.querySelector('.evpdf').hidden = !c; };
   async function loadEvents() {
     const s = await getDocs(collection(db, 'events'));
-    const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9));
-    $('elist').innerHTML = l.length ? l.map(x => `<div class="evrow" data-id="${x.id}"><img src="${x.poster}" alt=""><div>
+    EV = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9));
+    $('elist').innerHTML = EV.length ? EV.map(x => `<div class="evrow" data-id="${x.id}">${x.poster ? `<img src="${x.poster}" alt="">` : `<div class="mut">${x.chunks > 0 ? 'PDF' : 'No image'}</div>`}<div>
       <select class="es" aria-label="Type">${opts(EVS.map(e => [e[0], e[1]]), x.status || 'upcoming')}</select>
       <input class="et" value="${esc(x.title)}" aria-label="Title"><input class="ey" value="${esc(x.youtube)}" placeholder="YouTube link" aria-label="YouTube link"><input class="ed" value="${esc(x.desc)}" placeholder="Short description" aria-label="Description">
+      <label class="evimg">Poster image${x.poster ? ' (choose only to replace)' : ''}<input class="ep" type="file" accept="image/*"></label>
+      <label class="evpdf">PDF report${x.chunks > 0 ? ` – current: ${esc(x.fileName)} · ${mb(x.size || 0)} (choose only to replace)` : ' – not added yet'}<input class="epd" type="file" accept="application/pdf"></label>
       <div class="btns"><button class="b s" data-esave>Save</button><button class="b s d" data-erm>Delete</button></div></div></div>`).join('') : '<p class="mut">No events yet.</p>';
+    document.querySelectorAll('#elist .evrow').forEach(evSync);
   }
+  $('elist').onchange = e => { if (e.target.classList.contains('es')) evSync(e.target.closest('.evrow')); };
   $('elist').onclick = async e => {
     const row = e.target.closest('.evrow'); if (!row) return; const id = row.dataset.id;
     if (e.target.hasAttribute('data-esave')) {
       let y = row.querySelector('.ey').value.trim(); if (y && !/^https?:\/\//i.test(y)) y = 'https://' + y;
       const title = row.querySelector('.et').value.trim(); if (!title) return say('emsg', 'Title cannot be empty.', true);
-      await updateDoc(doc(db, 'events', id), { title, youtube: y, desc: row.querySelector('.ed').value.trim(), status: row.querySelector('.es').value });
-      say('emsg', 'Saved.'); loadEvents();
+      const cur = EV.find(v => v.id === id) || {}, status = row.querySelector('.es').value;
+      const upd = { title, youtube: y, desc: row.querySelector('.ed').value.trim(), status };
+      const imgF = row.querySelector('.ep').files[0], pdfF = row.querySelector('.epd').files[0];
+      try {
+        if (status === 'completed') {
+          if (pdfF) { if (pdfErr(pdfF)) return say('emsg', pdfErr(pdfF), true); say('emsg', 'Uploading…'); Object.assign(upd, await putEvPdf(id, pdfF)); }
+          else if (!(cur.chunks > 0)) return say('emsg', 'Choose the PDF file for a completed project.', true);
+          upd.poster = deleteField();
+        } else if (imgF) upd.poster = await shrink(imgF);
+        else if (!cur.poster) return say('emsg', 'Choose a poster image for this type.', true);
+        await updateDoc(doc(db, 'events', id), upd);
+        say('emsg', 'Saved.');
+      } catch (err) { console.error(err); say('emsg', 'Could not save. Try again.', true); }
+      loadEvents();
     } else if (e.target.hasAttribute('data-erm') && confirm('Delete this event?')) {
-      await deleteDoc(doc(db, 'events', id)); say('emsg', 'Deleted.'); loadEvents();
+      try { await wipeEv(id); await deleteDoc(doc(db, 'events', id)); say('emsg', 'Deleted.'); } catch (err) { console.error(err); say('emsg', 'Could not delete.', true); }
+      loadEvents();
     }
   };
 
-  // ---- supporters & partners (name/company optional, logo shown as a circle on the home page)
+  // ---- supporters & partners (logo only, shown as a circle on the home page)
   $('ptadd').onclick = async () => {
-    const name = $('ptn').value.trim(), company = $('ptc').value.trim(), f = $('ptf').files[0];
-    if (!name && !company) return say('ptmsg', 'Enter a name or a company name.', true);
+    const f = $('ptf').files[0];
+    if (!f) return say('ptmsg', 'Choose a logo.', true);
     $('ptadd').disabled = true; say('ptmsg', 'Saving…');
     try {
-      const data = { name, company, order: +$('pto').value || 10, createdAt: serverTimestamp() };
-      if (f) data.logo = await shrink(f, 500);
-      await addDoc(collection(db, 'partners'), data);
-      $('ptn').value = ''; $('ptc').value = ''; $('ptf').value = ''; say('ptmsg', 'Added.');
+      await addDoc(collection(db, 'partners'), { logo: await shrink(f, 500), order: +$('pto').value || 10, createdAt: serverTimestamp() });
+      $('ptf').value = ''; say('ptmsg', 'Added.');
     } catch (e) { console.error(e); say('ptmsg', 'Could not save. Check your internet and Firestore rules, then try again.', true); }
     $('ptadd').disabled = false; loadPartners();
   };
@@ -218,22 +207,18 @@ async function init() {
     try { l = (await getDocs(collection(db, 'partners'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999)); }
     catch (e) { console.error(e); say('ptmsg', 'Could not load. Publish the latest firestore.rules and refresh.', true); }
     $('ptlist').innerHTML = l.length ? l.map(x => `<div class="evrow" data-id="${x.id}">${x.logo ? `<img src="${x.logo}" alt="" style="object-fit:contain;background:#fff">` : '<div class="mut">No logo</div>'}<div>
-      <div class="row cr"><input class="ptn" value="${esc(x.name)}" placeholder="Name" aria-label="Name"><input class="ptc" value="${esc(x.company)}" placeholder="Company" aria-label="Company"><input class="pto" type="number" value="${x.order ?? 10}" aria-label="Order"></div>
+      <div class="row cr"><input class="pto" type="number" value="${x.order ?? 10}" aria-label="Order"></div>
       <input class="ptf" type="file" accept="image/*" aria-label="New logo">
-      <div class="btns"><button class="b s" data-ptsave>Save</button>${x.logo ? '<button class="b s" data-ptrmlogo>Remove logo</button>' : ''}<button class="b s d" data-ptrm>Delete</button></div></div></div>`).join('') : '<p class="mut">Nothing added yet.</p>';
+      <div class="btns"><button class="b s" data-ptsave>Save</button><button class="b s d" data-ptrm>Delete</button></div></div></div>`).join('') : '<p class="mut">Nothing added yet.</p>';
   }
   $('ptlist').onclick = async e => {
     const row = e.target.closest('.evrow'); if (!row) return; const id = row.dataset.id;
     try {
       if (e.target.hasAttribute('data-ptsave')) {
-        const name = row.querySelector('.ptn').value.trim(), company = row.querySelector('.ptc').value.trim();
-        if (!name && !company) return say('ptmsg', 'Enter a name or a company name.', true);
-        const upd = { name, company, order: +row.querySelector('.pto').value || 10 };
+        const upd = { order: +row.querySelector('.pto').value || 10 };
         const f = row.querySelector('.ptf').files[0]; if (f) upd.logo = await shrink(f, 500);
         await updateDoc(doc(db, 'partners', id), upd); say('ptmsg', 'Saved.'); loadPartners();
-      } else if (e.target.hasAttribute('data-ptrmlogo') && confirm('Remove this logo?')) {
-        await updateDoc(doc(db, 'partners', id), { logo: deleteField() }); say('ptmsg', 'Logo removed.'); loadPartners();
-      } else if (e.target.hasAttribute('data-ptrm') && confirm('Delete this partner?')) {
+      } else if (e.target.hasAttribute('data-ptrm') && confirm('Delete this logo?')) {
         await deleteDoc(doc(db, 'partners', id)); say('ptmsg', 'Deleted.'); loadPartners();
       }
     } catch (err) { console.error(err); say('ptmsg', 'Could not save. Try again.', true); }

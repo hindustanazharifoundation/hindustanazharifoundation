@@ -35,3 +35,5 @@ textarea{display:block;width:100%;padding:10px;border:1px solid #c9d3c2;border-r
 
 .fpprev img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin-bottom:8px}
 #fp .b,#ar .b{margin:4px 6px 4px 0}
+
+[hidden]{display:none!important}
