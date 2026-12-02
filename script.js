@@ -33,22 +33,42 @@ function renderProjects(l, all) {
 $('projs').onclick = e => { const b = e.target.closest('.pj'); if (b) openPdf('projects', b.dataset.id); };
 $('more-projs').onclick = e => { if (e.target.closest('button')) renderProjects(null, true); };
 
-// ---- valuable members (section stays hidden until you add some in the admin panel)
-function renderValued(l) {
-  l = [...l].sort(byOrder); $('valued').hidden = !l.length;
-  $('vm').innerHTML = l.map(x => `<div class="p m"><h3>${esc(x.name)}</h3></div>`).join(''); reveal();
+// ---- supporters & partners: logo-only auto-sliding strip (slow, right-to-left; draggable by hand)
+let PTSET = false;
+function renderPartners(l) {
+  l = [...l].sort(byOrder);
+  const track = $('ptrack');
+  if (!l.length) { track.innerHTML = '<p class="empty" style="padding:0 20px">Our supporters and partners will appear here soon.</p>'; return; }
+  const ini = n => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  const item = x => `<div class="plogo">${x.logo ? `<img src="${x.logo}" alt="${esc(x.name || x.company)}">` : `<span>${esc(ini(x.name || x.company))}</span>`}</div>`;
+  track.innerHTML = l.map(item).join('') + l.map(item).join(''); // doubled for a seamless loop
+  if (PTSET) return; PTSET = true;
+  const wrap = $('plogos');
+  let paused = false, raf;
+  const step = () => {
+    if (!paused) {
+      wrap.scrollLeft += 0.5;
+      if (wrap.scrollLeft >= track.scrollWidth / 2) wrap.scrollLeft -= track.scrollWidth / 2;
+    }
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  const pause = () => paused = true, resume = () => setTimeout(() => paused = false, 1200);
+  wrap.addEventListener('pointerdown', pause); wrap.addEventListener('pointerup', resume);
+  wrap.addEventListener('pointerleave', resume); wrap.addEventListener('touchstart', pause, { passive: true });
+  wrap.addEventListener('touchend', resume);
 }
 
 // ---- load data from Firebase (falls back to defaults if not set up / offline)
 async function load() {
   const fs = await getFs();
-  if (!fs) { renderProjects([]); renderValued([]); return; }
+  if (!fs) { renderProjects([]); renderPartners([]); return; }
   const [ps, vs, fp] = await Promise.all([
-    list(fs, 'projects'), list(fs, 'vmembers'),
+    list(fs, 'projects'), list(fs, 'partners'),
     fs.getDoc(fs.doc(fs.db, 'site', 'future')).catch(() => null)
   ]);
   renderFuture(fp && fp.exists() ? fp.data() : null);
-  renderProjects(ps.sort(newest)); renderValued(vs);
+  renderProjects(ps.sort(newest)); renderPartners(vs);
 }
 
 // ---- private suggestion box (saved in Firestore, visible only in the admin panel)

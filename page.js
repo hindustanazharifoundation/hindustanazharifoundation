@@ -49,10 +49,10 @@ async function work() {
   const fs = await getFs(); let desc = W[2], photos = [];
   if (fs) {
     try { const s = await fs.getDoc(fs.doc(fs.db, 'work', W[0])); if (s.exists() && s.data().desc) desc = s.data().desc; } catch (e) { console.error(e); }
-    if (W[3]) photos = (await list(fs, 'gallery')).filter(p => p.cat === W[3]).sort(newest);
+    photos = (await list(fs, 'workphotos')).filter(p => p.work === W[0]).sort(newest);
   }
   $('pc').innerHTML = pills(WORK, s => `work.html?w=${s}`, W[0]) + `<div class="wtext">${paras(desc)}</div>`
-    + (photos.length ? `<h2 class="mh">Photos</h2><div class="gal" id="gal"></div><div class="more" id="more-gal"></div><p><a class="btn" href="gallery.html?c=${W[3]}">Open full gallery →</a></p>` : '')
+    + (photos.length ? `<h2 class="mh">Photos</h2><div class="gal" id="gal"></div><div class="more" id="more-gal"></div>` : '')
     + `<p style="margin-top:26px"><a class="btn" href="index.html#csr">Partner with us</a> <a class="btn o" style="color:var(--navy)" href="index.html#contact">Get in touch</a></p>`;
   if (photos.length) photoGrid(photos, 8);
   reveal();
@@ -119,6 +119,7 @@ async function legal() {
   const val = ([k, , d]) => String(saved[k] || '').trim() || d;
   const L = Object.fromEntries(LEGAL.map(x => [x[0], x]));
   const card = k => { const v = val(L[k]); return `<div class="dc"><b>${esc(L[k][1])}</b>${v ? `<span>${esc(v)}</span>` : '<span class="na">Details will be updated soon</span>'}</div>`; };
+  const policy = (title, text) => `<div class="fpc"><h3>${esc(title)}</h3><p style="white-space:pre-line">${esc(text)}</p></div>`;
   $('pc').innerHTML = `
 <h2 class="lh"><span>01</span>Organisation Registration</h2>
 <div class="dgrid">${card('trust')}${card('pan')}</div>
@@ -130,7 +131,30 @@ async function legal() {
 <h3 class="lsub">Annual Financial Reports</h3>
 <p>This report is not just paper. It is the trust of those who believed in us.</p>
 <blockquote>Every donation accounted for. Every expense answered. That is why we are transparent.</blockquote>
-<div class="projs" id="fin"></div><div class="more" id="more-fin"></div>`;
+<div class="projs" id="fin"></div><div class="more" id="more-fin"></div>
+<h2 class="lh"><span>04</span>Donation &amp; Fund Utilisation Policy</h2>
+<p>Hindustan Azhari Foundation is committed to ensuring the transparent, accountable and lawful receipt, management and utilisation of all donations and financial contributions.</p>
+<div class="plist">
+${policy('1. Acceptance of Donations', "All donations shall be received through authorised channels and duly recorded in the Foundation's financial records. Appropriate receipts shall be issued in accordance with applicable procedures.")}
+${policy('2. Purpose of Utilisation', "All funds shall be utilised exclusively towards the Foundation's charitable objectives and approved programmes, in accordance with applicable laws and regulations.")}
+${policy('3. Restricted Donations', "Contributions designated for specific projects or purposes shall be utilised in accordance with the donor's stated conditions and applicable requirements.")}
+${policy('4. Financial Accountability', 'The Foundation shall maintain accurate records of all donations, income, expenditure and financial transactions.')}
+${policy('5. Transparency and Disclosure', 'Relevant financial statements, audit reports and fund utilisation information shall be maintained and disclosed as required by applicable laws.')}
+${policy('6. Compliance', 'All financial activities shall be conducted in accordance with applicable statutory, regulatory and governance requirements.')}
+</div>
+<p>The Foundation undertakes to uphold the highest standards of integrity, financial responsibility and public trust in the management of donated funds.</p>
+<p class="goal">Hindustan Azhari Foundation — Hope for People</p>
+<h2 class="lh"><span>05</span>Donation Refund &amp; Cancellation Policy</h2>
+<p>Hindustan Azhari Foundation accepts voluntary donations to support its charitable, educational, healthcare and social welfare initiatives.</p>
+<div class="plist">
+${policy('1. General Policy', 'All donations are voluntary and generally non-refundable once successfully received.')}
+${policy('2. Duplicate Payments', 'Verified duplicate transactions may be considered for a refund.')}
+${policy('3. Incorrect Transactions', 'Refund requests arising from genuine payment errors or unauthorised transactions will be reviewed and verified.')}
+${policy('4. Refund Requests', 'Donors should submit refund requests within 7 days of the transaction, along with relevant payment details and proof.')}
+${policy('5. Refund Processing', 'Approved refunds will ordinarily be processed through the original payment method, subject to verification and applicable banking procedures.')}
+${policy('6. Final Decision', 'Every refund request shall be reviewed by the Foundation in accordance with applicable laws and internal financial policies.')}
+</div>
+<p><b>Transparency Commitment:</b> Hindustan Azhari Foundation is committed to responsible financial management, transparency and the proper utilisation of donated funds.</p>`;
   reportBlock(reps.filter(r => r.type === 'audit'), 'aud', 'more-aud');
   reportBlock(reps.filter(r => r.type !== 'audit'), 'fin', 'more-fin');
   reveal();

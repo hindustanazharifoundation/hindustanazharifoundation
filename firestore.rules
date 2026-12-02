@@ -1,7 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
+    // Gallery, projects and members: open (admin page uses a simple password) with data checks.
+    // Suggestions: visitors can add them; they are not shown on the website, only in the admin page.
     match /suggestions/{id} {
       allow create: if request.resource.data.keys().hasOnly(['name','contact','message','createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
@@ -11,14 +12,12 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow read, delete: if true;
     }
-
     match /gallery/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['data','caption','cat','createdAt'])
         && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
       allow delete: if true;
     }
-
     match /projects/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['title','date','desc','fileName','size','chunks','createdAt'])
@@ -31,7 +30,6 @@ service cloud.firestore {
         allow delete: if true;
       }
     }
-
     match /reports/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['title','type','fileName','size','chunks','createdAt'])
@@ -44,7 +42,6 @@ service cloud.firestore {
         allow delete: if true;
       }
     }
-
     match /site/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['image','hideImage','caption','pdfName','pdfSize','pdfChunks','legal','updatedAt'])
@@ -59,7 +56,6 @@ service cloud.firestore {
         allow delete: if true;
       }
     }
-
     match /events/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['poster','title','desc','youtube','status','createdAt'])
@@ -67,7 +63,6 @@ service cloud.firestore {
         && (!('poster' in request.resource.data) || request.resource.data.poster.size() < 1000000);
       allow delete: if true;
     }
-
     match /people/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['name','desc','photo','group','order','createdAt'])
@@ -76,35 +71,32 @@ service cloud.firestore {
         && (!('photo' in request.resource.data) || request.resource.data.photo.size() < 1000000);
       allow delete: if true;
     }
-
     match /work/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['desc'])
         && request.resource.data.desc is string && request.resource.data.desc.size() < 2000;
       allow delete: if true;
     }
-
-    match /vmembers/{id} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['name','order'])
-        && request.resource.data.name is string && request.resource.data.name.size() < 80;
-      allow delete: if true;
-    }
-
     match /partners/{id} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['name','company','order'])
-        && request.resource.data.name is string && request.resource.data.name.size() < 80
-        && request.resource.data.company is string && request.resource.data.company.size() < 100;
+      allow create, update: if request.resource.data.keys().hasOnly(['name','company','logo','order','createdAt'])
+        && (!('name' in request.resource.data) || request.resource.data.name is string && request.resource.data.name.size() < 80)
+        && (!('company' in request.resource.data) || request.resource.data.company is string && request.resource.data.company.size() < 100)
+        && (!('logo' in request.resource.data) || request.resource.data.logo.size() < 1000000);
       allow delete: if true;
     }
-
+    match /workphotos/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['data','work','createdAt'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 1000000
+        && request.resource.data.work is string && request.resource.data.work.size() < 60;
+      allow delete: if true;
+    }
     match /members/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['name','type','role','order'])
         && request.resource.data.name is string && request.resource.data.name.size() < 80;
       allow delete: if true;
     }
-
   }
 }

@@ -193,3 +193,21 @@ nav{gap:16px}nav a.l{font-size:15px}.brand{font-size:18px}
 .dc b{display:block;color:var(--navy);font-size:15px}.dc span{display:block;font-size:21px;font-weight:700;overflow-wrap:anywhere}
 .dc span.na{font-size:16px;font-weight:400;color:var(--mut)}
 .lsub{font-size:22px;color:var(--navy);margin:28px 0 8px}
+
+/* ---- supporters & partners: auto-sliding logo strip */
+.plogos{margin-top:28px;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;-ms-overflow-style:none}
+.plogos::-webkit-scrollbar{display:none}
+.plogos:active{cursor:grabbing}
+.ptrack{display:flex;gap:22px;width:max-content;padding:4px 2px}
+.plogo{flex:none;width:110px;height:110px;border-radius:50%;background:var(--surf);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 16px rgba(20,48,122,.08)}
+.plogo img{width:100%;height:100%;object-fit:contain;padding:14px}
+.plogo span{font:700 26px Marcellus,Georgia,serif;color:var(--navy)}
+@media(max-width:600px){.plogo{width:84px;height:84px}.plogo span{font-size:20px}}
+
+/* ---- Google map embed in Contact us */
+.gmap{margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10}
+.gmap iframe{width:100%;height:100%;border:0;display:block}
+
+/* ---- legal page: donation / refund policy cards (reuses .fpc card look) */
+.plist{display:grid;gap:14px;margin-top:16px}
+.plist .fpc{border-left-color:var(--navy)}.plist .fpc:nth-of-type(2n){border-left-color:var(--saf)}.plist .fpc:nth-of-type(3n){border-left-color:var(--grn)}
