@@ -51,8 +51,12 @@ async function work() {
     try { const s = await fs.getDoc(fs.doc(fs.db, 'work', W[0])); if (s.exists() && s.data().desc) desc = s.data().desc; } catch (e) { console.error(e); }
     photos = (await list(fs, 'workphotos')).filter(p => p.work === W[0]).sort(newest);
   }
-  $('pc').innerHTML = pills(WORK, s => `work.html?w=${s}`, W[0]) + `<div class="wtext">${paras(desc)}</div>`
-    + (photos.length ? `<h2 class="mh">Photos</h2><div class="gal" id="gal"></div><div class="more" id="more-gal"></div>` : '')
+  const WS = { 'education-initiatives': ['📚', '#e8780f', '#14307a'], 'healthcare-services': ['🩺', '#e62117', '#0e5a73'], 'food-distribution': ['🍱', '#f59a1b', '#1c6b2c'], 'social-welfare': ['🤝', '#c13584', '#14307a'], 'art-creativity': ['🎨', '#c13584', '#e8780f'], 'vocational-training': ['🛠️', '#1c8a30', '#0e5a73'], 'sports-games': ['⚽', '#1877f2', '#1c6b2c'] };
+  const [ico, c1, c2] = WS[W[0]] || ['✨', '#e8780f', '#1c6b2c'];
+  const num = String(WORK.indexOf(W) + 1).padStart(2, '0');
+  $('pc').innerHTML = pills(WORK, s => `work.html?w=${s}`, W[0])
+    + (photos.length ? `<div class="gal wgal" id="gal"></div><div class="more" id="more-gal"></div>` : '')
+    + `<div class="wcard" style="--c1:${c1};--c2:${c2}"><span class="wtag">// Our Work · ${num}</span><div class="wbadge" aria-hidden="true">${ico}</div><h2>What we do</h2><div class="wbar"></div>${paras(desc)}</div>`
     + `<p style="margin-top:26px"><a class="btn" href="index.html#csr">Partner with us</a> <a class="btn o" style="color:var(--navy)" href="index.html#contact">Get in touch</a></p>`;
   if (photos.length) photoGrid(photos, 8);
   reveal();
@@ -91,8 +95,11 @@ async function partners() {
   setHead('Our Supporters & Partners', 'Thank you to everyone who stands with us in serving humanity.', 'Supporters & Partners');
   const fs = await getFs();
   const l = fs ? (await list(fs, 'partners')).sort(byOrder) : [];
-  $('pc').innerHTML = (l.length ? `<div class="team">${l.map(x => `<div class="p"><h3>${esc(x.name || x.company)}</h3>${x.name && x.company ? `<span>${esc(x.company)}</span>` : ''}</div>`).join('')}</div>` : '<p class="empty">Our supporters and partners will be listed here soon.</p>')
-    + '<p style="margin-top:30px"><a class="btn" href="index.html#csr">Become a partner</a></p>';
+  const nm = x => x.name || x.company || 'Partner';
+  $('pc').innerHTML = (l.length ? `<div class="plg" id="plg">${l.map((x, i) => `<button class="plg-i" type="button" data-i="${i}" aria-label="${esc(nm(x))}">${x.logo ? `<img src="${x.logo}" alt="${esc(nm(x))}" loading="lazy">` : `<span>${esc(ini(nm(x)))}</span><em>${esc(nm(x))}</em>`}</button>`).join('')}</div>` : '<p class="empty">Our supporters and partners will be listed here soon.</p>')
+    + '<p style="margin-top:30px"><a class="btn" href="index.html#csr">Become a partner</a> <a class="btn vm" href="index.html#valued">← Back to home</a></p>';
+  const g = $('plg');
+  if (g) g.onclick = e => { const b = e.target.closest('button[data-i]'); const x = b && l[+b.dataset.i]; if (x && x.logo) openOne(x.logo, x.name || x.company || ''); };
   reveal();
 }
 
@@ -129,7 +136,7 @@ async function legal() {
 <h3 class="lsub">Annual Audit Reports</h3>
 <div class="projs" id="aud"></div><div class="more" id="more-aud"></div>
 <h3 class="lsub">Annual Financial Reports</h3>
-<p>This report is not just paper. It is the trust of those who believed in us.</p>
+<p class="callout">This report is not just paper. It is <mark>the trust of those who believed in us.</mark></p>
 <blockquote>Every donation accounted for. Every expense answered. That is why we are transparent.</blockquote>
 <div class="projs" id="fin"></div><div class="more" id="more-fin"></div>
 <h2 class="lh"><span>04</span>Donation &amp; Fund Utilisation Policy</h2>

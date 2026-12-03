@@ -3,7 +3,10 @@ export const TEAMS = [
   ['management', 'Management Team', 'The people who lead and guide Hindustan Azhari Foundation.'],
   ['education', 'Board of Education', 'Our education board guides our learning and child-development initiatives.'],
   ['advisors', 'Board of Advisors', 'Experienced advisors who support us with their guidance.'],
-  ['finance', 'Finance Team', 'The team that looks after our accounts and keeps every rupee accountable.']
+  ['finance', 'Finance Team', 'The team that looks after our accounts and keeps every rupee accountable.'],
+  ['food', 'Food Distribution', 'The team that makes sure meals and essential food support reach families who need it most.'],
+  ['healthcare', 'Healthcare & Medical Services', 'The team behind our health check-up camps and medical support for people in need.'],
+  ['technology', 'Technology & Digital Operations Department', 'The team that runs our website, social media and digital operations.']
 ];
 export const GAL = [
   ['education', 'Education'], ['art-creativity', 'Art & Creativity'], ['food-distribution', 'Food Distribution'],
