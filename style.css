@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap');
 :root{--saf:#d96a0b;--grn:#1c6b2c;--navy:#14307a;--bg:#fbfcf8;--surf:#fff;--tint:#f1f6ec;--ink:#1d2433;--mut:#566074;--line:#dfe6d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--saf:#f59a45;--grn:#6fcf86;--navy:#9db4ff;--bg:#0f1511;--surf:#18211b;--tint:#141c17;--ink:#eef2ec;--mut:#a5b0a3;--line:#2a372d}}
 :root[data-theme="dark"]{--saf:#f59a45;--grn:#6fcf86;--navy:#9db4ff;--bg:#0f1511;--surf:#18211b;--tint:#141c17;--ink:#eef2ec;--mut:#a5b0a3;--line:#2a372d}
@@ -211,3 +212,14 @@ nav{gap:16px}nav a.l{font-size:15px}.brand{font-size:18px}
 /* ---- legal page: donation / refund policy cards (reuses .fpc card look) */
 .plist{display:grid;gap:14px;margin-top:16px}
 .plist .fpc{border-left-color:var(--navy)}.plist .fpc:nth-of-type(2n){border-left-color:var(--saf)}.plist .fpc:nth-of-type(3n){border-left-color:var(--grn)}
+
+/* ---- fixes: pills overlap (nav{height:68px} was also hitting .pills), square logo, bigger brand name */
+nav.pills{height:auto;align-items:flex-start;gap:10px}
+.pills{position:relative;z-index:1}
+.brand{font-family:Cinzel,Marcellus,Georgia,serif;font-weight:800;font-size:22px;letter-spacing:.6px;text-transform:uppercase;line-height:1.15;gap:12px;min-width:0}
+.brand img{width:58px;height:58px;border-radius:10px;padding:2px;border:1px solid var(--line);background:#fff;object-fit:cover}
+@media(max-width:1280px){.brand{font-size:19px}}
+@media(max-width:1180px){.brand{font-size:20px}}
+@media(max-width:600px){.brand{font-size:15px;gap:9px;letter-spacing:.2px}.brand img{width:48px;height:48px}}
+@media(max-width:360px){.brand{font-size:13px}.brand img{width:42px;height:42px}}
+.ptrack{margin:0 auto}

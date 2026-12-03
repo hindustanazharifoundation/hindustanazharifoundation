@@ -1,4 +1,4 @@
-import { $, esc, mountChrome, reveal, openOne, getFs, list, openPdf, byOrder, newest, moreBtn } from './common.js';
+import { $, esc, mountChrome, reveal, openOne, getFs, list, openPdf, byOrder } from './common.js';
 mountChrome(true);
 
 // ---- future plans: image + PDF button (managed from the admin panel; defaults to the Kidzee concept image)
@@ -17,31 +17,33 @@ function renderFuture(d) {
 // click-to-enlarge for single images (e.g. Kidzee concept design)
 document.querySelectorAll('img.zoomable').forEach(im => im.onclick = () => openOne(im.src, im.alt));
 
-// ---- supporters & partners: logo-only auto-sliding strip (slow, right-to-left; draggable by hand)
-let PTSET = false;
+// ---- supporters & partners: logo-only strip. Scrolls slowly only when the logos do not fit; otherwise shown once, centred.
+let PL = [], PTSET = false, PTRAF = 0, paused = false;
 function renderPartners(l) {
-  l = [...l].sort(byOrder);
-  const track = $('ptrack');
-  if (!l.length) { track.innerHTML = '<p class="empty" style="padding:0 20px">Our supporters and partners will appear here soon.</p>'; return; }
+  if (l) PL = [...l].sort(byOrder);
+  const track = $('ptrack'), wrap = $('plogos');
+  cancelAnimationFrame(PTRAF); wrap.scrollLeft = 0;
+  if (!PL.length) { track.innerHTML = '<p class="empty" style="padding:0 20px">Our supporters and partners will appear here soon.</p>'; return; }
   const ini = n => String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-  const item = x => `<div class="plogo">${x.logo ? `<img src="${x.logo}" alt="${esc(x.name || x.company)}">` : `<span>${esc(ini(x.name || x.company))}</span>`}</div>`;
-  track.innerHTML = l.map(item).join('') + l.map(item).join(''); // doubled for a seamless loop
-  if (PTSET) return; PTSET = true;
-  const wrap = $('plogos');
-  let paused = false, raf;
+  const item = (x, dup) => `<div class="plogo"${dup ? ' aria-hidden="true"' : ''}>${x.logo ? `<img src="${x.logo}" alt="${dup ? '' : esc(x.name || x.company || 'Partner logo')}">` : `<span>${esc(ini(x.name || x.company))}</span>`}</div>`;
+  track.innerHTML = PL.map(x => item(x)).join('');
+  if (track.scrollWidth <= wrap.clientWidth + 1) return;            // fits on screen: no copy, no sliding
+  track.innerHTML += PL.map(x => item(x, true)).join('');            // copy only for the seamless loop
   const step = () => {
     if (!paused) {
       wrap.scrollLeft += 0.5;
       if (wrap.scrollLeft >= track.scrollWidth / 2) wrap.scrollLeft -= track.scrollWidth / 2;
     }
-    raf = requestAnimationFrame(step);
+    PTRAF = requestAnimationFrame(step);
   };
-  raf = requestAnimationFrame(step);
+  PTRAF = requestAnimationFrame(step);
+  if (PTSET) return; PTSET = true;
   const pause = () => paused = true, resume = () => setTimeout(() => paused = false, 1200);
   wrap.addEventListener('pointerdown', pause); wrap.addEventListener('pointerup', resume);
   wrap.addEventListener('pointerleave', resume); wrap.addEventListener('touchstart', pause, { passive: true });
   wrap.addEventListener('touchend', resume);
 }
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => renderPartners(), 250); });
 
 // ---- load data from Firebase (falls back to defaults if not set up / offline)
 async function load() {
