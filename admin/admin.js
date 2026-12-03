@@ -122,6 +122,7 @@ async function init() {
   // ---- programmes & events (Upcoming/Ongoing: poster image. Completed: PDF report)
   $('es').innerHTML = opts(EVS.map(e => [e[0], e[1]]));
   const wipeEv = async id => { const s = await getDocs(collection(db, 'events', id, 'chunks')); for (const d of s.docs) await deleteDoc(d.ref); };
+  const why = e => e && e.code === 'permission-denied' ? ' Firestore rules are not published yet: Firebase Console > Firestore > Rules > paste firestore.rules > Publish.' : e && (e.code || e.message) ? ` (${e.code || e.message})` : '';
   const pdfErr = f => (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) ? 'Only PDF files are allowed.' : f.size > MAXPDF ? `This PDF is ${mb(f.size)}. Please compress it below 10 MB (ilovepdf.com / smallpdf.com) and try again.` : '';
   async function putEvPdf(id, f) {
     await wipeEv(id);
@@ -149,7 +150,7 @@ async function init() {
       await setDoc(ref, data);
       $('et').value = ''; $('ed').value = ''; $('ey').value = ''; $('ep').value = ''; $('epd').value = '';
       say('emsg', 'Done. Event added to the site.');
-    } catch (e) { console.error(e); try { await wipeEv(ref.id); } catch (_) {} say('emsg', 'Upload failed. Check your internet and Firestore rules, then try again.', true); }
+    } catch (e) { console.error(e); try { await wipeEv(ref.id); } catch (_) {} say('emsg', 'Upload failed.' + why(e), true); }
     $('eup').disabled = false; loadEvents();
   };
   let EV = [];
@@ -183,7 +184,7 @@ async function init() {
         else if (!cur.poster) return say('emsg', 'Choose a poster image for this type.', true);
         await updateDoc(doc(db, 'events', id), upd);
         say('emsg', 'Saved.');
-      } catch (err) { console.error(err); say('emsg', 'Could not save. Try again.', true); }
+      } catch (err) { console.error(err); say('emsg', 'Could not save.' + why(err), true); }
       loadEvents();
     } else if (e.target.hasAttribute('data-erm') && confirm('Delete this event?')) {
       try { await wipeEv(id); await deleteDoc(doc(db, 'events', id)); say('emsg', 'Deleted.'); } catch (err) { console.error(err); say('emsg', 'Could not delete.', true); }
