@@ -246,9 +246,13 @@ nav.pills{height:auto;align-items:flex-start;gap:10px}
 .wcard p{color:#e8efff;font-size:19px;max-width:780px;margin:0 0 14px}
 @media(max-width:600px){.wcard{padding:24px 20px 10px;border-radius:18px}.wcard p{font-size:18px}}
 
-/* ---- highlighted line on the Legal page */
-.callout{position:relative;margin:14px 0 20px;padding:20px 24px 20px 66px;border-radius:16px;font:22px/1.5 Marcellus,Georgia,serif;color:var(--navy);background:linear-gradient(120deg,rgba(232,120,15,.16),rgba(255,255,255,0) 50%,rgba(28,138,48,.18));border:1px solid var(--line);box-shadow:0 10px 26px rgba(20,48,122,.12)}
-.callout:before{content:"\201C";position:absolute;left:18px;top:6px;font:700 70px/1 Georgia,serif;background:linear-gradient(135deg,#e8780f,#1c8a30);-webkit-background-clip:text;background-clip:text;color:transparent}
-.callout:after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:5px;background:linear-gradient(#e8780f,#fff,#1c8a30)}
-.callout mark{color:inherit;font-weight:700;background:linear-gradient(transparent 60%,rgba(232,120,15,.4) 60%);padding:0 3px;border-radius:3px}
-@media(max-width:480px){.callout{font-size:19px;padding:16px 16px 16px 54px}.callout:before{left:12px;font-size:58px}}
+/* ---- Legal page: the two lines in plain golden text */
+.gold{font:22px/1.5 Marcellus,Georgia,serif;margin:14px 0;color:#b07d0a;background:linear-gradient(90deg,#9a6b05,#d9a31a 50%,#9a6b05);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .gold{color:#f0c040;background:linear-gradient(90deg,#e0aa28,#ffd966 50%,#e0aa28);-webkit-background-clip:text;background-clip:text}}
+:root[data-theme="dark"] .gold{color:#f0c040;background:linear-gradient(90deg,#e0aa28,#ffd966 50%,#e0aa28);-webkit-background-clip:text;background-clip:text}
+@media(max-width:480px){.gold{font-size:19px}}
+
+/* ---- home: supporters message */
+.wish{max-width:820px;margin-top:10px}
+.wish p{font-size:19px;margin:0 0 14px}
+.wish .dear{font:24px Marcellus,Georgia,serif;color:var(--navy);margin-bottom:16px}

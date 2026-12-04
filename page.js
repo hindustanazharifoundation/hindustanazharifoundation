@@ -136,8 +136,8 @@ async function legal() {
 <h3 class="lsub">Annual Audit Reports</h3>
 <div class="projs" id="aud"></div><div class="more" id="more-aud"></div>
 <h3 class="lsub">Annual Financial Reports</h3>
-<p class="callout">This report is not just paper. It is <mark>the trust of those who believed in us.</mark></p>
-<blockquote>Every donation accounted for. Every expense answered. That is why we are transparent.</blockquote>
+<p class="gold">This report is not just paper. It is the trust of those who believed in us.</p>
+<p class="gold">Every donation accounted for. Every expense answered. That is why we are transparent.</p>
 <div class="projs" id="fin"></div><div class="more" id="more-fin"></div>
 <h2 class="lh"><span>04</span>Donation &amp; Fund Utilisation Policy</h2>
 <p>Hindustan Azhari Foundation is committed to ensuring the transparent, accountable and lawful receipt, management and utilisation of all donations and financial contributions.</p>
