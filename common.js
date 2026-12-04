@@ -82,7 +82,7 @@ export function mountChrome(home) {
   const dd = (label, items) => `<div class="dd"><button class="dt" type="button" aria-haspopup="true" aria-expanded="false">${label} <i aria-hidden="true">▾</i></button><div class="dm">${items.map(([href, t]) => `<a href="${href}">${esc(t)}</a>`).join('')}</div></div>`;
   const top = `${SPRITE}<div class="ribbon"></div>
 <header><div class="wrap"><nav>
-<a class="brand" href="${home ? '#top' : 'index.html'}"><img src="logo.jpg" alt="HAF logo">Hindustan Azhari Foundation</a>
+<a class="brand" href="${home ? '#top' : 'index.html'}"><img src="logo.jpg" alt="HAF logo"><span class="bt">Hindustan Azhari Foundation<small>Hope for People</small></span></a>
 <button id="mb" aria-label="Menu" aria-expanded="false">☰</button>
 <div class="links"><a class="l" href="${home ? '#top' : 'index.html'}">Home</a>
 ${dd('About', [[h + '#about', 'About HAF'], ...TEAMS.map(t => [`team.html?t=${t[0]}`, t[1]])])}
