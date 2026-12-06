@@ -19,7 +19,7 @@
 <div id="app" hidden>
   <header><b>HAF Admin</b><span><a href="../index.html" target="_blank">View site</a> <button id="out" class="b s">Log out</button></span></header>
   <main>
-    <div class="tabs"><button class="t on" data-t="ph">Photos</button><button class="t" data-t="tm">Team</button><button class="t" data-t="wk">Our Work</button><button class="t" data-t="ev">Events</button><button class="t" data-t="ar">Reports</button><button class="t" data-t="lg">Legal</button><button class="t" data-t="fp">Future Plan</button><button class="t" data-t="pt">Partners</button><button class="t" data-t="sug">Suggestions</button></div>
+    <div class="tabs"><button class="t on" data-t="ph">Photos</button><button class="t" data-t="aw">Awards</button><button class="t" data-t="tm">Team</button><button class="t" data-t="wk">Our Work</button><button class="t" data-t="ev">Events</button><button class="t" data-t="ar">Reports</button><button class="t" data-t="lg">Legal</button><button class="t" data-t="fp">Future Plan</button><button class="t" data-t="pt">Partners</button><button class="t" data-t="sug">Suggestions</button></div>
 
     <section id="ph" class="card">
       <h2>Upload photos</h2>
@@ -32,6 +32,17 @@
       <p class="mut">Photos only show on the gallery page of their programme. Old photos have "No category": pick one for each from its dropdown.</p>
       <label>Show<select id="pfil"></select></label>
       <div id="plist" class="pgrid"></div>
+    </section>
+
+    <section id="aw" class="card" hidden>
+      <h2>Upload Awards &amp; Recognition photos</h2>
+      <p class="mut">These show on the "Awards &amp; Recognition" page (Gallery menu). They are separate from the programme gallery photos.</p>
+      <label>Choose photos (you can select many)<input id="awf" type="file" accept="image/*" multiple></label>
+      <label>Award title / caption (optional, applies to all selected; you can edit each one later)<input id="awc" type="text" maxlength="120"></label>
+      <button id="awup" class="b">Upload</button>
+      <p class="msg" id="awmsg"></p>
+      <h2>Awards on the site</h2>
+      <div id="awlist"></div>
     </section>
 
     <section id="tm" class="card" hidden>

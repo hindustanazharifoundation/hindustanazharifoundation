@@ -1,5 +1,5 @@
 import { firebaseConfig, isConfigured, FB } from '../firebase-config.js';
-import { TEAMS, GAL, WORK, EVS, REPORT_TYPES, LEGAL } from '../site-data.js';
+import { TEAMS, GAL, WORK, EVS, REPORT_TYPES, LEGAL, AWARDS } from '../site-data.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const say = (id, t, err) => { const e = $(id); e.textContent = t; e.classList.toggle('err', !!err); };
@@ -28,7 +28,7 @@ try { if (sessionStorage.getItem('haf_admin') === '1') unlock(); } catch (e) {}
 async function init() {
   const { initializeApp } = await import(FB + 'firebase-app.js');
   const fs = await import(FB + 'firebase-firestore.js');
-  const { getFirestore, collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, deleteField, doc, serverTimestamp } = fs;
+  const { getFirestore, collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, deleteField, doc, serverTimestamp, query, where } = fs;
   const db = getFirestore(initializeApp(firebaseConfig));
 
   loadSug();
@@ -48,28 +48,35 @@ async function init() {
   // ---- tabs
   document.querySelectorAll('.t').forEach(b => b.onclick = () => {
     document.querySelectorAll('.t').forEach(x => x.classList.toggle('on', x === b));
-    ['ph', 'tm', 'wk', 'ev', 'ar', 'lg', 'fp', 'pt', 'sug'].forEach(id => $(id).hidden = id !== b.dataset.t);
+    ['ph', 'aw', 'tm', 'wk', 'ev', 'ar', 'lg', 'fp', 'pt', 'sug'].forEach(id => $(id).hidden = id !== b.dataset.t);
   });
 
   // ---- photos: shrink in the browser, store inside Firestore (no paid Storage plan needed)
   const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999);
   const opts = (arr, sel) => arr.map(([s, l]) => `<option value="${s}"${s === sel ? ' selected' : ''}>${esc(l)}</option>`).join('');
-  function shrink(file, start = 1400) {
+  // Keeps photos sharp: up to 2400px and the highest JPEG quality that fits in one Firestore document (~900 KB). Logos keep transparency (PNG).
+  function shrink(file, start = 2400, logo = false) {
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(file), img = new Image();
       img.onload = () => {
-        let max = start, q = 0.8, out;
-        for (let i = 0; i < 8; i++) {
-          const s = Math.min(1, max / Math.max(img.width, img.height));
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          out = c.toDataURL('image/jpeg', q);
-          if (out.length < 800000) break;
-          max *= 0.8; q = Math.max(0.5, q - 0.05);
-        }
         URL.revokeObjectURL(url);
-        out.length < 950000 ? res(out) : rej(new Error('too big'));
+        const LIM = 900000;
+        const draw = max => {
+          const s = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+          const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+          if (!logo) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+          x.drawImage(img, 0, 0, c.width, c.height); return c;
+        };
+        let max = Math.min(start, Math.max(img.width, img.height)), last = null;
+        for (let i = 0; i < 14; i++, max *= 0.9) {
+          const c = draw(max);
+          if (logo) { const p = c.toDataURL('image/png'); if (p.length < LIM) return res(p); }
+          let lo = 0.7, hi = 0.98, best = null;               // best quality that still fits
+          for (let k = 0; k < 7; k++) { const q = (lo + hi) / 2, o = c.toDataURL('image/jpeg', q); if (o.length < LIM) { best = o; lo = q; } else hi = q; }
+          if (best) { last = best; if (lo >= 0.88) return res(best); }   // high quality: done, else try a slightly smaller size
+        }
+        last ? res(last) : rej(new Error('too big'));
       };
       img.onerror = () => rej(new Error('not an image'));
       img.src = url;
@@ -96,7 +103,7 @@ async function init() {
   let PH = [];
   async function loadPhotos() {
     const s = await getDocs(collection(db, 'gallery'));
-    PH = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9));
+    PH = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.cat !== AWARDS).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9));
     drawPhotos();
   }
   function drawPhotos() {
@@ -113,6 +120,37 @@ async function init() {
     await deleteDoc(doc(db, 'gallery', id)); loadPhotos();
   };
   loadPhotos();
+
+  // ---- awards & recognition (stored in the "gallery" collection with cat = awards, shown on their own page)
+  $('awup').onclick = async () => {
+    const files = [...$('awf').files];
+    if (!files.length) return say('awmsg', 'Choose at least one photo.', true);
+    $('awup').disabled = true; let ok = 0;
+    for (const [i, f] of files.entries()) {
+      say('awmsg', `Uploading ${i + 1} of ${files.length}…`);
+      try { await addDoc(collection(db, 'gallery'), { data: await shrink(f), caption: $('awc').value.trim(), cat: AWARDS, createdAt: serverTimestamp() }); ok++; }
+      catch (e) { console.error(e); say('awmsg', `Could not upload "${f.name}": ${e.message}`, true); }
+    }
+    $('awup').disabled = false; $('awf').value = ''; $('awc').value = '';
+    if (ok === files.length) say('awmsg', `Done. ${ok} photo(s) uploaded.`);
+    loadAwards();
+  };
+  async function loadAwards() {
+    let l = [];
+    try { l = (await getDocs(query(collection(db, 'gallery'), where('cat', '==', AWARDS)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9)); }
+    catch (e) { console.error(e); say('awmsg', 'Could not load awards.', true); }
+    $('awlist').innerHTML = l.length ? l.map(x => `<div class="evrow" data-id="${x.id}"><img src="${x.data}" alt="" style="object-fit:contain;background:#fff"><div>
+      <input class="awt" value="${esc(x.caption)}" placeholder="Award title / caption" maxlength="120" aria-label="Caption">
+      <div class="btns"><button class="b s" data-awsave>Save</button><button class="b s d" data-awrm>Delete</button></div></div></div>`).join('') : '<p class="mut">No awards added yet.</p>';
+  }
+  $('awlist').onclick = async e => {
+    const row = e.target.closest('.evrow'); if (!row) return; const id = row.dataset.id;
+    try {
+      if (e.target.hasAttribute('data-awsave')) { await updateDoc(doc(db, 'gallery', id), { caption: row.querySelector('.awt').value.trim() }); say('awmsg', 'Saved.'); loadAwards(); }
+      else if (e.target.hasAttribute('data-awrm') && confirm('Delete this photo from the site?')) { await deleteDoc(doc(db, 'gallery', id)); say('awmsg', 'Deleted.'); loadAwards(); }
+    } catch (err) { console.error(err); say('awmsg', 'Could not save. Try again.', true); }
+  };
+  loadAwards();
 
   // ---- PDF helpers (PDF split into 600 KB pieces, stored in Firestore)
   const CHUNK = 600000, MAXPDF = 10 * 1024 * 1024;
@@ -198,7 +236,7 @@ async function init() {
     if (!f) return say('ptmsg', 'Choose a logo.', true);
     $('ptadd').disabled = true; say('ptmsg', 'Saving…');
     try {
-      await addDoc(collection(db, 'partners'), { logo: await shrink(f, 500), order: +$('pto').value || 10, createdAt: serverTimestamp() });
+      await addDoc(collection(db, 'partners'), { logo: await shrink(f, 600, true), order: +$('pto').value || 10, createdAt: serverTimestamp() });
       $('ptf').value = ''; say('ptmsg', 'Added.');
     } catch (e) { console.error(e); say('ptmsg', 'Could not save. Check your internet and Firestore rules, then try again.', true); }
     $('ptadd').disabled = false; loadPartners();
@@ -217,7 +255,7 @@ async function init() {
     try {
       if (e.target.hasAttribute('data-ptsave')) {
         const upd = { order: +row.querySelector('.pto').value || 10 };
-        const f = row.querySelector('.ptf').files[0]; if (f) upd.logo = await shrink(f, 500);
+        const f = row.querySelector('.ptf').files[0]; if (f) upd.logo = await shrink(f, 600, true);
         await updateDoc(doc(db, 'partners', id), upd); say('ptmsg', 'Saved.'); loadPartners();
       } else if (e.target.hasAttribute('data-ptrm') && confirm('Delete this logo?')) {
         await deleteDoc(doc(db, 'partners', id)); say('ptmsg', 'Deleted.'); loadPartners();
@@ -346,7 +384,7 @@ async function init() {
     $('tadd').disabled = true; say('tmsg', 'Saving…');
     try {
       const data = { name, desc: $('td').value.trim(), group: $('tg').value, order: +$('to').value || 10, createdAt: serverTimestamp() };
-      if (f) data.photo = await shrink(f, 800);
+      if (f) data.photo = await shrink(f, 1000);
       await addDoc(collection(db, 'people'), data);
       $('tn').value = ''; $('td').value = ''; $('tp').value = ''; $('tf').value = data.group; say('tmsg', 'Added.');
     } catch (e) { console.error(e); say('tmsg', 'Could not save. Check your internet and Firestore rules, then try again.', true); }
@@ -375,7 +413,7 @@ async function init() {
       if (e.target.hasAttribute('data-tsave')) {
         const name = row.querySelector('.tn').value.trim(); if (!name) return say('tmsg', 'Name cannot be empty.', true);
         const upd = { name, desc: row.querySelector('.td').value.trim(), group: row.querySelector('.tgs').value, order: +row.querySelector('.to').value || 10 };
-        const f = row.querySelector('.tp').files[0]; if (f) upd.photo = await shrink(f, 800);
+        const f = row.querySelector('.tp').files[0]; if (f) upd.photo = await shrink(f, 1000);
         await updateDoc(doc(db, 'people', id), upd); say('tmsg', 'Saved.'); loadTeam();
       } else if (e.target.hasAttribute('data-tph') && confirm('Remove this photo?')) {
         await updateDoc(doc(db, 'people', id), { photo: deleteField() }); say('tmsg', 'Photo removed.'); loadTeam();
