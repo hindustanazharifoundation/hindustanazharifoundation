@@ -1,5 +1,5 @@
 import { $, esc, qs, mountChrome, reveal, openPhotos, openOne, getFs, list, openPdf, safeUrl, moreBtn, byOrder, newest } from './common.js';
-import { TEAMS, GAL, WORK, EVS, LEGAL } from './site-data.js';
+import { TEAMS, GAL, WORK, EVS, LEGAL, AWARDS } from './site-data.js';
 mountChrome(false);
 
 const setHead = (title, sub, crumb) => {
@@ -9,6 +9,8 @@ const setHead = (title, sub, crumb) => {
 };
 const pills = (items, href, active) => `<nav class="pills" aria-label="Pages">${items.map(([s, l]) => `<a class="pill${s === active ? ' on' : ''}" href="${href(s)}">${esc(l)}</a>`).join('')}</nav>`;
 const paras = t => String(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
+// fetch only the documents we need (saves a lot of data on photo pages)
+const listBy = (fs, col, field, val) => fs.getDocs(fs.query(fs.collection(fs.db, col), fs.where(field, '==', val))).then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(e => { console.error(e); return []; });
 const byTitle = (a, b) => String(b.title).localeCompare(String(a.title), undefined, { numeric: true });
 
 // ---- photo grid with lightbox (first 15 + View more)
@@ -49,7 +51,7 @@ async function work() {
   const fs = await getFs(); let desc = W[2], photos = [];
   if (fs) {
     try { const s = await fs.getDoc(fs.doc(fs.db, 'work', W[0])); if (s.exists() && s.data().desc) desc = s.data().desc; } catch (e) { console.error(e); }
-    photos = (await list(fs, 'workphotos')).filter(p => p.work === W[0]).sort(newest);
+    photos = (await listBy(fs, 'workphotos', 'work', W[0])).sort(newest);
   }
   const WS = { 'education-initiatives': ['📚', '#e8780f', '#14307a'], 'healthcare-services': ['🩺', '#e62117', '#0e5a73'], 'food-distribution': ['🍱', '#f59a1b', '#1c6b2c'], 'social-welfare': ['🤝', '#c13584', '#14307a'], 'art-creativity': ['🎨', '#c13584', '#e8780f'], 'vocational-training': ['🛠️', '#1c8a30', '#0e5a73'], 'sports-games': ['⚽', '#1877f2', '#1c6b2c'] };
   const [ico, c1, c2] = WS[W[0]] || ['✨', '#e8780f', '#1c6b2c'];
@@ -83,11 +85,29 @@ async function gallery() {
   const C = GAL.find(x => x[0] === qs('c')) || GAL[0];
   setHead(C[1], 'Moments from our ' + C[1].toLowerCase() + ' programmes. Tap any photo to enlarge.', 'Gallery');
   const fs = await getFs();
-  const l = fs ? (await list(fs, 'gallery')).filter(p => p.cat === C[0]).sort(newest) : [];
+  const l = fs ? (await listBy(fs, 'gallery', 'cat', C[0])).sort(newest) : [];
   $('pc').innerHTML = pills(GAL, s => `gallery.html?c=${s}`, C[0]) + (l.length ? '<div class="gal" id="gal"></div><div class="more" id="more-gal"></div>' : '<p class="empty">Photos coming soon.</p>')
     + '<p style="margin-top:26px"><a class="btn ig" href="https://www.instagram.com/hindustanazharifoundation" target="_blank" rel="noopener">See more on Instagram</a> <a class="btn fb" href="https://www.facebook.com/share/1JaBMzHNDM/" target="_blank" rel="noopener">Follow on Facebook</a></p>';
   if (l.length) photoGrid(l, 15);
   reveal();
+}
+
+// ---- Awards & Recognition (photos with a caption)
+async function awards() {
+  setHead('Awards & Recognition', 'Honours and recognition received by Hindustan Azhari Foundation. Tap any photo to enlarge.', 'Gallery');
+  const fs = await getFs();
+  const l = fs ? (await listBy(fs, 'gallery', 'cat', AWARDS)).sort(newest) : [];
+  $('pc').innerHTML = l.length ? '<div class="awg" id="awg"></div><div class="more" id="more-aw"></div>' : '<p class="empty">Awards and recognition will be shown here soon.</p>';
+  if (!l.length) return;
+  const arr = l.map(p => ({ src: p.data, alt: p.caption || 'Award', cap: p.caption || '' })); let all = false;
+  const draw = () => {
+    const shown = all ? arr : arr.slice(0, 12);
+    $('awg').innerHTML = shown.map((p, i) => `<button class="aw" type="button" data-i="${i}"><img src="${p.src}" alt="${esc(p.alt)}" loading="lazy">${p.cap ? `<span class="awc">${esc(p.cap)}</span>` : ''}</button>`).join('');
+    moreBtn('more-aw', all ? 0 : arr.length - shown.length);
+  };
+  $('awg').onclick = e => { const b = e.target.closest('.aw'); if (b) openPhotos(arr, +b.dataset.i); };
+  $('more-aw').onclick = e => { if (e.target.closest('button')) { all = true; draw(); } };
+  draw();
 }
 
 // ---- Supporters & Partners
@@ -167,4 +187,4 @@ ${policy('6. Final Decision', 'Every refund request shall be reviewed by the Fou
   reveal();
 }
 
-({ team, work, events, gallery, partners, legal })[document.body.dataset.page]();
+({ team, work, events, gallery, awards, partners, legal })[document.body.dataset.page]();

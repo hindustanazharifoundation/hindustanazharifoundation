@@ -38,3 +38,5 @@ export const LEGAL = [
   ['csr', 'CSR', ''],
   ['fcra', 'FCRA', '']
 ];
+// Awards & Recognition photos live in the "gallery" collection with this category value
+export const AWARDS = 'awards';
