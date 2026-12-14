@@ -85,7 +85,8 @@ export function mountChrome(home) {
 <a class="brand" href="${home ? '#top' : 'index.html'}"><img src="logo.jpg" alt="HAF logo"><span class="bt">Hindustan Azhari Foundation<small>Hope for People</small></span></a>
 <button id="mb" aria-label="Menu" aria-expanded="false">☰</button>
 <div class="links"><a class="l" href="${home ? '#top' : 'index.html'}">Home</a>
-${dd('About', [[h + '#about', 'About HAF'], ...TEAMS.map(t => [`team.html?t=${t[0]}`, t[1]])])}
+${dd('About HAF', [[h + '#about', 'About HAF'], ['story.html', 'Our Story'], [h + '#vision', 'Our Vision'], [h + '#values', 'Our Core Values']])}
+${dd('Administration', TEAMS.map(t => [`team.html?t=${t[0]}`, t[1]]))}
 ${dd('Our Work', WORK.map(w => [`work.html?w=${w[0]}`, w[1]]))}
 ${dd('Events', EVS.map(e => [`events.html?s=${e[0]}`, e[1]]))}
 ${dd('Gallery', [['gallery.html', 'Gallery'], ['awards.html', 'Awards & Recognition']])}

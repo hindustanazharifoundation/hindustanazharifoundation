@@ -32,7 +32,7 @@ const DEFAULT_MGMT = [{ name: 'Aqib Rashid', desc: 'President' }, { name: 'Moham
 const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 async function team() {
   const T = TEAMS.find(x => x[0] === qs('t')) || TEAMS[0];
-  setHead(T[1], T[2], 'About');
+  setHead(T[1], T[2], 'Administration');
   const fs = await getFs();
   let l = fs ? (await list(fs, 'people')).filter(x => x.group === T[0]).sort(byOrder) : [];
   if (!l.length && T[0] === 'management') l = DEFAULT_MGMT;
@@ -41,6 +41,35 @@ async function team() {
     : '<p class="empty">Details coming soon.</p>');
   const tg = $('tg');
   if (tg) tg.onclick = e => { const im = e.target.closest('img[data-i]'); if (im) openOne(im.src, l[+im.dataset.i].name); };
+  reveal();
+}
+
+
+// ---- About HAF: Our Story
+const STORY = [
+  ['h', 'A Dream Born from Struggle. A Mission Built for Generations.'],
+  ['p', 'Every great change begins with a dream, and sometimes the strongest dreams are born from the struggles we experience ourselves.'],
+  ['p', 'The story of Hindustan Azhari Foundation began in 2015, when a small group of friends came together with a simple belief: humanity is not just something we talk about; it is something we must practise. Contributing from their own pockets, they began distributing food to poor and needy people on the streets and to the families of patients waiting outside hospitals. There was no organisation, no recognition and no institutional support — only a sincere desire to help.'],
+  ['q', 'But behind these acts of kindness, a much bigger dream was taking shape.'],
+  ['p', 'Coming from financially modest families and having received our own education in government schools, we understand the importance of quality education. We know how a strong educational foundation can shape a child’s confidence, thinking ability and future opportunities. We also understand that talent and dreams are not limited by financial circumstances, yet opportunities often are.'],
+  ['p', 'We look at countries like Japan and China, where early childhood learning, discipline, curiosity, practical understanding and strong educational foundations receive considerable importance. This inspires us to dream of a future where children from underprivileged families can also receive a strong educational beginning.'],
+  ['p', 'Our greatest dream is to establish a Free Preschool and Early Learning School where children from economically weaker families can experience the quality of early education that is often accessible to children from financially privileged families.'],
+  ['p', 'We want every child to develop curiosity, logical thinking, creativity, confidence and a love for learning from an early age. We believe that when a child’s foundation is strong, the doors to future possibilities become wider.'],
+  ['p', 'This vision became one of the driving forces behind the establishment of Hindustan Azhari Foundation. With the vision of President Aqib Rashid and the collective determination of its members, the years of effort finally took an official shape. On 13 August 2026, Hindustan Azhari Foundation was officially registered. On 15 August 2026, we organised our first official programme under the Foundation’s name — a Drawing Competition for children.'],
+  ['fig'],
+  ['p', 'Today, our mission goes beyond immediate social assistance. We aspire to build an educational institution where financial limitations will never decide how well a child can learn, grow or dream.'],
+  ['p', 'We know this dream will not be fulfilled overnight. It will require years of hard work, resources, dedication and the support of people who believe in equal opportunities for every child. But we are determined to keep moving forward, step by step, until this dream becomes reality.'],
+  ['p', 'One day, we hope to build a school where children from poor families receive quality education completely free of cost, develop the confidence to compete with the world and grow into the doctors, engineers, scientists, innovators and leaders of tomorrow.'],
+  ['q', 'Because we do not believe a child’s future should be determined by the financial condition of their family.'],
+  ['p', 'We were inspired by the struggles we experienced. We were united by the responsibility to serve humanity. And we established Hindustan Azhari Foundation with one dream — to give every child a stronger beginning and a brighter future.']
+];
+function story() {
+  setHead('Our Story', '', 'Our Story');
+  const body = STORY.map(([t, x]) => t === 'h' ? '' : t === 'q' ? `<blockquote>${esc(x)}</blockquote>`
+    : t === 'fig' ? '<figure class="sfig"><img class="zoomable" id="simg" src="story.jpg" alt="Foundation Day, 15 August 2026 – our first programme, a Drawing Competition for children" loading="lazy"><figcaption>15 August 2026 – our first official programme: a Drawing Competition for children</figcaption></figure>'
+    : `<p>${esc(x)}</p>`).join('');
+  $('pc').innerHTML = `<div class="story"><p class="lead">${esc(STORY[0][1])}</p>${body}<p class="goal sign">HINDUSTAN AZHARI FOUNDATION<br>HOPE FOR PEOPLE<br><small>Humanity Service Our Ultimate Goal.</small></p><p><a class="btn" href="index.html#csr">Partner with us</a> <a class="btn o" style="color:var(--navy)" href="index.html#contact">Get in touch</a></p></div>`;
+  $('simg').onclick = e => openOne(e.target.src, e.target.alt);
   reveal();
 }
 
@@ -187,4 +216,4 @@ ${policy('6. Final Decision', 'Every refund request shall be reviewed by the Fou
   reveal();
 }
 
-({ team, work, events, gallery, awards, partners, legal })[document.body.dataset.page]();
+({ team, story, work, events, gallery, awards, partners, legal })[document.body.dataset.page]();
