@@ -80,7 +80,7 @@ service cloud.firestore {
     match /work/{id} {
       allow read: if true;
       allow create, update: if request.resource.data.keys().hasOnly(['desc'])
-        && request.resource.data.desc is string && request.resource.data.desc.size() < 2000;
+        && request.resource.data.desc is string && request.resource.data.desc.size() < 20000;
       allow delete: if true;
     }
     match /partners/{id} {

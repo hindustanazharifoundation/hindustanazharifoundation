@@ -8,7 +8,7 @@ const setHead = (title, sub, crumb) => {
   $('cr').innerHTML = '<a href="index.html">Home</a> / ' + esc(crumb);
 };
 const pills = (items, href, active) => `<nav class="pills" aria-label="Pages">${items.map(([s, l]) => `<a class="pill${s === active ? ' on' : ''}" href="${href(s)}">${esc(l)}</a>`).join('')}</nav>`;
-const paras = t => String(t || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
+const paras = t => String(t || '').split(/\r?\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
 // fetch only the documents we need (saves a lot of data on photo pages)
 const listBy = (fs, col, field, val) => fs.getDocs(fs.query(fs.collection(fs.db, col), fs.where(field, '==', val))).then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(e => { console.error(e); return []; });
 const byTitle = (a, b) => String(b.title).localeCompare(String(a.title), undefined, { numeric: true });
