@@ -17,8 +17,10 @@
 </div>
 
 <div id="app" hidden>
-  <header><b>HAF Admin</b><span><a href="../index.html" target="_blank">View site</a> <button id="out" class="b s">Log out</button></span></header>
-  <main>
+  <header><b>HAF Admin</b>
+    <div class="modesw" role="tablist" aria-label="Which website"><button class="ms on" data-m="site" role="tab">Main Site</button><button class="ms" data-m="acad" role="tab">HAF Academy</button></div>
+    <span><a id="vsite" href="../index.html" target="_blank">View site</a> <button id="out" class="b s">Log out</button></span></header>
+  <main id="siteMode">
     <div class="tabs"><button class="t on" data-t="ph">Photos</button><button class="t" data-t="aw">Awards</button><button class="t" data-t="tm">Team</button><button class="t" data-t="wk">Our Work</button><button class="t" data-t="ev">Events</button><button class="t" data-t="ar">Reports</button><button class="t" data-t="lg">Legal</button><button class="t" data-t="fp">Future Plan</button><button class="t" data-t="pt">Partners</button><button class="t" data-t="sug">Suggestions</button></div>
 
     <section id="ph" class="card">
@@ -140,6 +142,57 @@
       <p class="mut">Private. Only visible here, never on the website.</p>
       <p class="msg" id="smsg"></p>
       <div id="slist"></div>
+    </section>
+  </main>
+
+  <main id="acadMode" hidden>
+    <div class="tabs"><button class="at on" data-a="ac">Courses</button><button class="at" data-a="en">Enrolments</button></div>
+
+    <section id="ac" class="card">
+      <h2 id="cfh">Add a course</h2>
+      <p class="mut">Only courses marked "Show on website" appear on the HAF Academy page. There is no limit on the text length.</p>
+      <label>Course title *<input id="ctitle" maxlength="150" placeholder="e.g. Basic Computer Course"></label>
+      <label>Category (used for the filter buttons)<input id="ccat" maxlength="60" list="ccats" placeholder="e.g. Computer Education"></label>
+      <datalist id="ccats"><option value="Computer Education"><option value="Stitching &amp; Tailoring"></datalist>
+      <label>Course photo<input id="cphoto" type="file" accept="image/*"></label>
+      <div id="cprev" class="fpprev"></div>
+      <label id="crmw" hidden class="chk"><input type="checkbox" id="crm"> Remove the current photo</label>
+      <label>Short summary (shown on the course card)<input id="cshort" placeholder="One or two lines"></label>
+      <label>Full details (no limit; a new line starts a new paragraph)<textarea id="cdesc" rows="12"></textarea></label>
+      <div class="f3"><label>Duration<input id="cdur" placeholder="e.g. 3 months"></label><label>Fees<input id="cfee" placeholder="e.g. Free / Rs 500 per month"></label><label>Eligibility / minimum age<input id="celig" placeholder="e.g. 12 years and above"></label></div>
+      <label>Syllabus (one topic per line)<textarea id="csyl" rows="6"></textarea></label>
+            <div class="f3"><label>Order (lower shows first)<input id="cord" type="number" value="10"></label><label class="chk"><input type="checkbox" id="cpub" checked> Show on website</label></div>
+      <button id="csave" class="b">Save course</button> <button id="ccancel" class="b s d" hidden>Cancel editing</button>
+      <p class="msg" id="cmsg"></p>
+      <h2>Your courses</h2>
+      <div id="clist"></div>
+      <div class="more" id="clmore"></div>
+    </section>
+
+    <section id="en" class="card" hidden>
+      <h2>Enrolments</h2>
+      <p class="mut">Everyone who enrols on the HAF Academy page appears here. The details are locked (encrypted) so that nobody else can read them, even though the database is public.</p>
+      <p class="msg" id="emsg2"></p>
+
+      <div id="esetup" hidden>
+        <p><b>One-time setup:</b> choose a passphrase. You will type it here to open the enrolments. <b>Write it down: if it is forgotten, the enrolments cannot be recovered.</b> Enrolment on the website starts working after this step.</p>
+        <label>New passphrase (at least 8 characters)<input id="epass" type="password" autocomplete="new-password"></label>
+        <label>Repeat passphrase<input id="epass2" type="password" autocomplete="new-password"></label>
+        <button id="esetbtn" class="b">Set up and open enrolment</button>
+      </div>
+
+      <div id="elock" hidden>
+        <label>Passphrase<input id="enpw" type="password" autocomplete="current-password"></label>
+        <button id="eunlock" class="b">Open enrolments</button>
+      </div>
+
+      <div id="eopen" hidden>
+        <div class="row cr"><select id="efil" aria-label="Course"></select><button id="erefresh" class="b s">Refresh</button><button id="ecsv" class="b s">Download Excel (CSV)</button><button id="elockb" class="b s d">Lock</button></div>
+        <p class="mut" id="ecount"></p>
+        <p class="msg" id="emsg3"></p>
+        <div id="enlist"></div>
+        <div class="more" id="emore"></div>
+      </div>
     </section>
   </main>
 </div>

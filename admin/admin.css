@@ -37,3 +37,28 @@ textarea{display:block;width:100%;padding:10px;border:1px solid #c9d3c2;border-r
 #fp .b,#ar .b{margin:4px 6px 4px 0}
 
 [hidden]{display:none!important}
+
+/* ---- HAF Academy mode */
+.modesw{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px}
+.ms{border:0;background:none;color:#fff;font:inherit;font-weight:700;font-size:14px;padding:6px 16px;border-radius:999px;cursor:pointer}
+.ms.on{background:#fff;color:#14307a}
+body.acad header{background:#0f3d24}body.acad .ms.on{color:#0f3d24}
+body.acad h1,body.acad h2{color:#0f3d24}
+.at{flex:1 1 auto;min-width:110px;padding:10px;border:1px solid #c9d3c2;background:#fff;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.at.on{background:#0f3d24;color:#fff;border-color:#0f3d24}
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end}
+@media(max-width:700px){.f3{grid-template-columns:1fr}.modesw{order:3;width:100%;justify-content:center}header{flex-wrap:wrap;gap:8px}}
+label.chk{display:flex;gap:8px;align-items:center}label.chk input{width:auto;margin:0}
+.crow{display:flex;gap:12px;border-top:1px solid #dfe6d8;padding:12px 0;align-items:flex-start}
+.crow img,.crow .nophoto{width:110px;height:76px;object-fit:cover;border-radius:8px;flex:none;background:#eef2ec;display:grid;place-items:center;color:#566074;font-size:12px}
+.crow>div{flex:1;min-width:0}.crow b{display:block;overflow-wrap:anywhere}
+.crow .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#dff1e2;color:#1c6b2c;margin-right:6px}
+.badge.off{background:#fde2e0;color:#b3261e}.badge.warn{background:#fff1d6;color:#8a5a00}
+.more{margin-top:14px;text-align:center}.more:empty{display:none}
+.erow{border-top:1px solid #dfe6d8;padding:10px 0}
+.eh{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.eh>div:first-child{min-width:0;overflow-wrap:anywhere}
+.eh .btns{display:flex;gap:8px}
+.edet{margin:10px 0 0;padding:12px;background:#f1f6ec;border-radius:8px;display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14px}
+.edet dt{font-weight:700;color:#0f3d24}.edet dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:600px){.edet{grid-template-columns:1fr}}

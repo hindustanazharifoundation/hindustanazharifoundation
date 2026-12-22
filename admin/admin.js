@@ -1,5 +1,6 @@
 import { firebaseConfig, isConfigured, FB } from '../firebase-config.js';
 import { TEAMS, GAL, WORK, EVS, REPORT_TYPES, LEGAL, AWARDS } from '../site-data.js';
+import { start as startAcademy } from './academy.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const say = (id, t, err) => { const e = $(id); e.textContent = t; e.classList.toggle('err', !!err); };
@@ -30,6 +31,7 @@ async function init() {
   const fs = await import(FB + 'firebase-firestore.js');
   const { getFirestore, collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, deleteField, doc, serverTimestamp, query, where } = fs;
   const db = getFirestore(initializeApp(firebaseConfig));
+  startAcademy({ db, fs });   // HAF Academy mode (courses + Google Sheet setup)
 
   loadSug();
   async function loadSug() {
