@@ -282,3 +282,12 @@ nav.pills{height:auto;align-items:flex-start;gap:10px}
 .story .sfig figcaption{margin-top:10px;font-size:14px;color:var(--mut);text-align:center}
 .story .sign{margin-top:36px;text-align:center;line-height:1.5;letter-spacing:1px}
 .story .sign small{font:600 17px Mukta,sans-serif;letter-spacing:.5px;color:var(--navy)}
+
+/* ---- hero: HAF Academy announcement */
+.newtag{display:inline-flex;align-items:center;gap:10px;margin:0 0 20px;padding:7px 18px 7px 8px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none;font-weight:700;font-size:16px;backdrop-filter:blur(4px);animation:up .9s backwards,glow 2.8s 1.2s ease-in-out infinite;transition:transform .2s,background .2s}
+.newtag b{background:#ffcf9e;color:#14307a;border-radius:999px;padding:2px 11px;font-size:12px;letter-spacing:1.5px}
+.newtag:hover{transform:translateY(-2px);background:rgba(255,255,255,.24)}
+@keyframes glow{50%{box-shadow:0 0 22px rgba(255,207,158,.65)}}
+.btn.ac{background:#e3c565;color:#0f3d24}
+.hero .btn.ac{animation-delay:.8s}
+@media(max-width:480px){.newtag{font-size:14px}}
