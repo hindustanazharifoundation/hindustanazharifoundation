@@ -59,12 +59,9 @@
 <section id="programmes"><div class="wrap">
 <span class="eyebrow">Our Courses</span>
 <h2>Education, Knowledge &amp; Practical Skills</h2><div class="rule"></div>
-<p style="max-width:760px">Structured programmes that combine theory with practical learning. Choose a course to see its full details and enrol online.</p>
+<p style="max-width:760px">Structured programmes that combine theory with practical learning. Choose a category, see its courses and enrol online.</p>
 <div class="pills" id="cf" role="tablist" aria-label="Course categories"></div>
-<div class="cgrid" id="cg" aria-live="polite">
-<div class="sk"></div><div class="sk"></div><div class="sk"></div>
-</div>
-<div class="more" id="cmore"></div>
+<div id="cg" aria-live="polite"><div class="cgrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 </div></section>
 
 <section id="why" class="alt"><div class="wrap rv">
@@ -134,17 +131,18 @@
 <span class="eyebrow">Admission &amp; Enrolment</span>
 <h2>Your Journey Towards a Better Future Starts Here.</h2>
 <p>If you are interested in learning computer skills or practical vocational abilities, HAF Academy welcomes your enquiry. We encourage students from all economic backgrounds to explore our programmes.</p>
-<p class="note">Select your course and submit the form. Our team will contact you on the mobile number you provide.</p>
+<p class="note">Choose the category and course you want, fill the form and submit. A confirmation email with your Application ID will be sent to the email address you give, so please enter it correctly. Admissions are open only for the dates set for each course.</p>
 </div>
 <form class="form" id="enq" novalidate style="color:var(--ink)">
 <label>Full Name *<input id="n" required maxlength="80" autocomplete="name"></label>
-<div class="f2"><label>Mobile Number *<input id="m" type="tel" required maxlength="15" autocomplete="tel"></label><label>Email Address<input id="e" type="email" maxlength="100" autocomplete="email"></label></div>
+<div class="f2"><label>Mobile Number *<input id="m" type="tel" required maxlength="15" autocomplete="tel"></label><label>Email Address *<input id="e" type="email" required maxlength="100" autocomplete="email"></label></div>
 <div class="f2"><label>Date of Birth<input id="d" type="date"></label>
-<label>Course *<select id="c" required><option value="">Loading courses…</option></select></label></div>
+<label>Category *<select id="cat" required><option value="">Loading…</option></select></label>
+<label>Course *<select id="c" required><option value="">Select a category first</option></select></label></div>
 <label>Educational Qualification<input id="q" maxlength="80"></label>
 <label>Message<textarea id="ms" rows="3" maxlength="500"></textarea></label>
 <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
-<button class="btn" type="submit" id="sb" style="margin-top:18px">Enrol Now</button>
+<button class="btn" type="submit" id="sb" style="margin-top:18px">Submit Application</button>
 <div class="fx" id="fx" role="status"></div>
 </form></div></section>
 
@@ -172,6 +170,7 @@
 <footer><div class="wrap">HAF Academy · A Unit of <a href="index.html">Hindustan Azhari Foundation</a> · Equal Education. Equal Opportunities.</div></footer>
 <a class="wafab" href="https://wa.me/917278904786?text=Hello%20HAF%20Academy" target="_blank" rel="noopener" aria-label="WhatsApp">✆</a>
 
+<dialog id="sd" aria-label="Enrolment successful"><div id="sdb"></div></dialog>
 <dialog id="cm" aria-label="Course details"><button class="cx" id="cmx" aria-label="Close">×</button><div id="cmb"></div></dialog>
 <script type="module" src="hafacademy.js"></script>
 </body></html>

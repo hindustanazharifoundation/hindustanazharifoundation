@@ -104,5 +104,74 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() < 80;
       allow delete: if true;
     }
+    // ================= HAF Academy =================
+    function course(cid) { return get(/databases/$(database)/documents/courses/$(cid)).data; }
+
+    // courses: shown on the academy page only when published == true.
+    match /courses/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['title','catId','cat','dept','short','desc','duration','fees','elig','syllabus','photo','order','published','admOpen','admStart','admEnd','sheetUrl','createdAt','updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() < 150
+        && request.resource.data.published is bool
+        && (!('photo' in request.resource.data) || request.resource.data.photo.size() < 500000)
+        && (!('desc' in request.resource.data) || request.resource.data.desc.size() < 800000);
+      allow delete: if true;
+    }
+    // categories (Education & Tuition, Art & Creativity ...). Courses are placed inside them.
+    match /categories/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name','code','desc','order','createdAt','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 80
+        && request.resource.data.code is string && request.resource.data.code.matches('[A-Z]{2,4}');
+      allow delete: if true;
+    }
+    // office address / map link / timing shown on the "Enrolment successful" screen
+    match /academyinfo/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['address','mapUrl','hours','phone','note','updatedAt'])
+        && request.resource.data.address is string && request.resource.data.address.size() < 400
+        && request.resource.data.mapUrl is string && request.resource.data.mapUrl.size() < 500
+        && request.resource.data.note is string && request.resource.data.note.size() < 2000;
+      allow delete: if true;
+    }
+    // academyset/main: the public key (visitors lock the enrolment with it) and the private key locked with the admin passphrase.
+    // Created once from the admin panel; it cannot be changed or deleted afterwards (so nobody can swap the key).
+    match /academyset/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['pub','wrap','salt','wiv','updatedAt'])
+        && request.resource.data.pub is string && request.resource.data.pub.size() < 1000
+        && request.resource.data.wrap is string && request.resource.data.wrap.size() < 4000;
+      allow update, delete: if false;
+    }
+    // counters: running number for Application IDs (one document per code+year, e.g. CMP-2027). Can only go up by exactly 1.
+    match /counters/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if false;
+    }
+    // enrollments: the document id IS the Application ID (so it can never be used twice).
+    // Visitors can only add, and only while the course is published and its admission is open (dates are checked here on the server).
+    // The student's details (k, iv, d) are encrypted; only the admin panel can open them. Admin can change just the status.
+    match /enrollments/{id} {
+      allow read, delete: if true;
+      allow create: if request.resource.data.keys().hasOnly(['appId','courseId','course','status','k','iv','d','createdAt'])
+        && request.resource.data.appId == id
+        && request.resource.data.appId.matches('HAF-[A-Z]{2,4}-[0-9]{4}-[0-9]{4,6}')
+        && request.resource.data.status == 'Pending Verification'
+        && request.resource.data.courseId is string && request.resource.data.courseId.size() < 60
+        && request.resource.data.course is string && request.resource.data.course.size() < 160
+        && request.resource.data.k is string && request.resource.data.k.size() < 700
+        && request.resource.data.iv is string && request.resource.data.iv.size() < 40
+        && request.resource.data.d is string && request.resource.data.d.size() < 20000
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/courses/$(request.resource.data.courseId))
+        && course(request.resource.data.courseId).published == true
+        && course(request.resource.data.courseId).admOpen == true
+        && (!('admStart' in course(request.resource.data.courseId)) || request.time >= course(request.resource.data.courseId).admStart)
+        && (!('admEnd' in course(request.resource.data.courseId)) || request.time <= course(request.resource.data.courseId).admEnd);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['Pending Verification','Approved','Rejected','On Hold','More Information Required'];
+    }
   }
 }

@@ -1,0 +1,16 @@
+CONFIRMATION E-MAIL SETUP (one time, about 5 minutes)
+
+1. Open https://script.google.com while logged in as  Admission.hafacademy@gmail.com
+   (the mail is sent from the account that deploys the script).
+2. New project -> delete the sample code -> paste everything from mail-script.gs -> Save.
+3. Deploy -> New deployment -> type "Web app".
+      Execute as:        Me
+      Who has access:    Anyone
+   Click Deploy and allow the permissions (Google may say "unverified app": Advanced -> Go to project).
+4. Copy the "Web app URL" (it ends with /exec).
+5. Open academy-config.js, paste the URL between the quotes of MAIL_URL, save and upload the file to your hosting.
+6. Test: enrol yourself with your own e-mail and check the Inbox (and Spam).
+
+Notes
+- Gmail allows about 100 mails per day. The script sends only one mail per Application ID.
+- If you change mail-script.gs later: Deploy -> Manage deployments -> edit -> New version -> Deploy.
