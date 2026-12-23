@@ -146,14 +146,13 @@
   </main>
 
   <main id="acadMode" hidden>
-    <div class="tabs"><button class="at on" data-a="ac">Courses</button><button class="at" data-a="en">Enrolments</button></div>
+    <div class="tabs"><button class="at on" data-a="ac">Courses</button><button class="at" data-a="ct">Categories</button><button class="at" data-a="of">Office &amp; map</button><button class="at" data-a="en">Enrolments</button></div>
 
     <section id="ac" class="card">
       <h2 id="cfh">Add a course</h2>
       <p class="mut">Only courses marked "Show on website" appear on the HAF Academy page. There is no limit on the text length.</p>
       <label>Course title *<input id="ctitle" maxlength="150" placeholder="e.g. Basic Computer Course"></label>
-      <label>Category (used for the filter buttons)<input id="ccat" maxlength="60" list="ccats" placeholder="e.g. Computer Education"></label>
-      <datalist id="ccats"><option value="Computer Education"><option value="Stitching &amp; Tailoring"></datalist>
+      <div class="f3"><label>Category *<select id="ccatsel"></select></label><label>Department / sub-group (optional)<input id="cdept" maxlength="80" placeholder="e.g. Spoken English, School, MS Office"></label><span></span></div>
       <label>Course photo<input id="cphoto" type="file" accept="image/*"></label>
       <div id="cprev" class="fpprev"></div>
       <label id="crmw" hidden class="chk"><input type="checkbox" id="crm"> Remove the current photo</label>
@@ -161,12 +160,37 @@
       <label>Full details (no limit; a new line starts a new paragraph)<textarea id="cdesc" rows="12"></textarea></label>
       <div class="f3"><label>Duration<input id="cdur" placeholder="e.g. 3 months"></label><label>Fees<input id="cfee" placeholder="e.g. Free / Rs 500 per month"></label><label>Eligibility / minimum age<input id="celig" placeholder="e.g. 12 years and above"></label></div>
       <label>Syllabus (one topic per line)<textarea id="csyl" rows="6"></textarea></label>
-            <div class="f3"><label>Order (lower shows first)<input id="cord" type="number" value="10"></label><label class="chk"><input type="checkbox" id="cpub" checked> Show on website</label></div>
+            <h2>Admission</h2>
+      <p class="mut">Visitors can apply only while admission is open and today is between the two dates (Indian dates). Leave a date empty for no limit.</p>
+      <div class="f3"><label class="chk"><input type="checkbox" id="cadm" checked> Admission is open</label><label>Admission starts<input id="cstart" type="date"></label><label>Admission ends (last day)<input id="cend" type="date"></label></div>
+      <div class="f3"><label>Order (lower shows first)<input id="cord" type="number" value="10"></label><label class="chk"><input type="checkbox" id="cpub" checked> Show on website</label></div>
       <button id="csave" class="b">Save course</button> <button id="ccancel" class="b s d" hidden>Cancel editing</button>
       <p class="msg" id="cmsg"></p>
       <h2>Your courses</h2>
       <div id="clist"></div>
       <div class="more" id="clmore"></div>
+    </section>
+
+    <section id="ct" class="card" hidden>
+      <h2>Categories</h2>
+      <p class="mut">The 5 standard categories are always there (you can rename them or change their order). Courses are placed inside categories, and visitors choose a category first. The code (2 to 4 letters) is used in the Application ID, e.g. <code>HAF-CMP-2027-0001</code>.</p>
+      <div class="f3"><label>Category name<input id="kname" maxlength="80"></label><label>Code (e.g. CMP)<input id="kcode" maxlength="4"></label><label>Order<input id="kord" type="number" value="10"></label></div>
+      <label>Short description (optional)<input id="kdesc" maxlength="200"></label>
+      <button id="kadd" class="b">Add category</button>
+      <p class="msg" id="kmsg"></p>
+      <h2>Your categories</h2>
+      <div id="klist"></div>
+    </section>
+
+    <section id="of" class="card" hidden>
+      <h2>Office &amp; map</h2>
+      <p class="mut">Shown to a student on the "Application submitted" screen, so they know where to come for the admit card and other formalities.</p>
+      <label>Office address<textarea id="ofaddr" rows="3" maxlength="400"></textarea></label>
+      <label>Google Maps link (open the place in Google Maps, click Share, copy the link). If empty, a map link is made from the address.<input id="ofmap" maxlength="500" placeholder="https://maps.app.goo.gl/..."></label>
+      <div class="f3"><label>Office timing<input id="ofhrs" maxlength="100" placeholder="e.g. Mon to Sat, 10 AM to 5 PM"></label><label>Office phone<input id="ofphone" maxlength="30"></label><span></span></div>
+      <label>Please bring (one item per line, optional)<textarea id="ofnote" rows="4" maxlength="2000" placeholder="e.g. Passport size photograph&#10;Age proof"></textarea></label>
+      <button id="ofsave" class="b">Save</button>
+      <p class="msg" id="ofmsg"></p>
     </section>
 
     <section id="en" class="card" hidden>
@@ -187,7 +211,7 @@
       </div>
 
       <div id="eopen" hidden>
-        <div class="row cr"><select id="efil" aria-label="Course"></select><button id="erefresh" class="b s">Refresh</button><button id="ecsv" class="b s">Download Excel (CSV)</button><button id="elockb" class="b s d">Lock</button></div>
+        <div class="row cr"><select id="efil" aria-label="Course"></select><select id="estf" aria-label="Status"></select><button id="erefresh" class="b s">Refresh</button><button id="ecsv" class="b s">Download Excel (CSV)</button><button id="elockb" class="b s d">Lock</button></div>
         <p class="mut" id="ecount"></p>
         <p class="msg" id="emsg3"></p>
         <div id="enlist"></div>

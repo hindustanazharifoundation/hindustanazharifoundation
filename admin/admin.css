@@ -62,3 +62,5 @@ label.chk{display:flex;gap:8px;align-items:center}label.chk input{width:auto;mar
 .edet{margin:10px 0 0;padding:12px;background:#f1f6ec;border-radius:8px;display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14px}
 .edet dt{font-weight:700;color:#0f3d24}.edet dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:600px){.edet{grid-template-columns:1fr}}
+.eh .btns select{width:auto;margin:0;padding:6px 8px;font-size:14px}
+.f3 select{margin-top:4px}
