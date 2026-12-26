@@ -18,7 +18,7 @@ reveal();
 
 // ---- state (only courses the admin has published are shown)
 let COURSES = [], CATS = DEFAULT_CATS.map(c => ({ ...c })), PUB = '', db = null, fsm = null;
-let cat = 'all';                       // 'all', a category id, or 'other'
+let cat = new URLSearchParams(location.search).get('c') || 'all';                       // 'all', a category id, or 'other'
 const counts = {};                     // how many courses are open in each group ("Show more")
 const INFO = { address: '51/1 Bashiruddin Munshi Lane, Howrah 711101, West Bengal', mapUrl: '', hours: '', phone: '7278904786', note: '' };
 
@@ -33,6 +33,15 @@ function groups() {
   return g.filter(x => x.list.length);
 }
 
+function drawMenu() {
+  $('cdm').innerHTML = [['all', 'All courses'], ...CATS.map(k => [k.id, k.name])].map(([k, n]) => `<a href="hafacademy${k === 'all' ? '' : '?c=' + encodeURIComponent(k)}#programmes" data-c="${esc(k)}"${k === cat ? ' class="on"' : ''}>${esc(n)}</a>`).join('');
+}
+function showCat(k, push) {
+  cat = k; drawMenu(); drawFilters(); drawCourses();
+  if (push) history.pushState({ c: k }, '', 'hafacademy' + (k === 'all' ? '' : '?c=' + encodeURIComponent(k)) + '#programmes');
+  $('programmes').scrollIntoView({ behavior: 'smooth' });
+}
+window.addEventListener('popstate', () => { cat = new URLSearchParams(location.search).get('c') || 'all'; drawMenu(); drawFilters(); drawCourses(); });
 function drawFilters() {
   const g = groups();
   $('cf').innerHTML = g.length > 1 ? [['all', 'All courses'], ...g.map(x => [x.key, x.name])].map(([k, n]) => `<button type="button" class="pill${k === cat ? ' on' : ''}" data-cat="${esc(k)}">${esc(n)}</button>`).join('') : '';
@@ -46,6 +55,7 @@ function drawCourses() {
   const el = $('cg');
   const all = groups(), g = cat === 'all' ? all : all.filter(x => x.key === cat);
   if (!all.length) { el.innerHTML = '<div class="soon">New courses will be announced here soon. Please check again shortly.</div>'; return; }
+  if (cat !== 'all' && !g.length) { const k = CATS.find(x => x.id === cat); el.innerHTML = `<div class="soon">${k ? esc(k.name) + ': no courses yet. New courses will be announced here soon.' : 'This category was not found.'} <button type="button" class="btn g" data-c="all">View all courses</button></div>`; return; }
   el.innerHTML = g.map(x => {
     const lim = counts[x.key] ?? (cat === 'all' ? 3 : 6), l = x.list.slice(0, lim), left = x.list.length - l.length;
     return `<div class="cgrp">${x.name ? `<div class="cgh"><h3>${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}<span>${x.list.length} course${x.list.length > 1 ? 's' : ''}</span></div>` : ''}
@@ -95,15 +105,18 @@ function enrol(id) {
 }
 document.addEventListener('click', e => {
   const t = e.target, v = t.closest('[data-view]'), n = t.closest('[data-enrol]'), p = t.closest('#cf .pill'), m = t.closest('[data-more]');
-  if (v) openCourse(v.dataset.view);
+  const mc = t.closest('[data-c]');
+  if (mc) { e.preventDefault(); $('lk').classList.remove('on'); document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open')); showCat(mc.dataset.c, true); }
+  else if (v) openCourse(v.dataset.view);
   else if (n) enrol(n.dataset.enrol);
   else if (p) { cat = p.dataset.cat; drawFilters(); drawCourses(); }
   else if (m) { const k = m.dataset.more; counts[k] = (counts[k] ?? (cat === 'all' ? 3 : 6)) + 6; drawCourses(); }
   else if (t.id === 'rmb') { const x = $('cmb').querySelector('.mtx'); x.classList.toggle('open'); t.textContent = x.classList.contains('open') ? 'Show less' : 'Read more'; }
 });
 
+drawMenu();
 async function load() {
-  if (!isConfigured) { drawCourses(); fillSelect(); return; }
+  if (!isConfigured) { drawMenu(); drawCourses(); fillSelect(); return; }
   try {
     const { initializeApp } = await import(FB + 'firebase-app.js');
     const fs = await import(FB + 'firebase-firestore.js');
@@ -115,7 +128,7 @@ async function load() {
     CATS = mergeCats(ks.docs.map(d => ({ id: d.id, ...d.data() })));
     COURSES = cs.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.published === true)
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
-    drawFilters(); drawCourses(); fillSelect();
+    drawMenu(); drawFilters(); drawCourses(); fillSelect();
   } catch (e) {
     console.error(e);
     $('cg').innerHTML = '<div class="soon">Courses could not be loaded right now. Please refresh, or contact us on WhatsApp.</div>';

@@ -200,6 +200,8 @@ ${policy('6. Compliance', 'All financial activities shall be conducted in accord
 </div>
 <p>The Foundation undertakes to uphold the highest standards of integrity, financial responsibility and public trust in the management of donated funds.</p>
 <p class="goal">Hindustan Azhari Foundation — Hope for People</p>
+<h3 class="lsub">Bank Details</h3>
+<div class="dgrid">${[['Account Name', 'Hindustan Azhari Foundation'], ['Account Number', '50200127896917'], ['IFSC Code', 'HDFC0007420'], ['Bank / Branch', 'HDFC Bank, Kadamtala']].map(([a, b]) => `<div class="dc"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
 <h2 class="lh"><span>05</span>Donation Refund &amp; Cancellation Policy</h2>
 <p>Hindustan Azhari Foundation accepts voluntary donations to support its charitable, educational, healthcare and social welfare initiatives.</p>
 <div class="plist">

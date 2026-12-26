@@ -93,13 +93,21 @@ ${dd('Gallery', [['gallery.html', 'Gallery'], ['awards.html', 'Awards & Recognit
 <a class="l" href="${h}#valued" title="Our Supporters &amp; Partners">Partners</a>
 <a class="l" href="legal.html" title="Legal &amp; Compliance">Legal</a>
 <span class="soc"><a href="https://www.instagram.com/hindustanazharifoundation" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a><a href="https://www.facebook.com/share/1JaBMzHNDM/" target="_blank" rel="noopener" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a><a href="https://wa.me/917278904786?text=Hello%20Hindustan%20Azhari%20Foundation" target="_blank" rel="noopener" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a><a href="https://youtube.com/@hindustanazharifoundation?si=QUjRB6jg6p4l9Pss" target="_blank" rel="noopener" aria-label="YouTube"><svg><use href="#i-yt"/></svg></a></span>
-<a class="btn" href="${h}#contact">Contact us</a></div>
+<a class="btn" href="${h}#contact">Contact us</a>
+<button class="btn" id="dnb" type="button" style="background:#d4a017;color:#1a1a1a;border:0;cursor:pointer">Donate</button></div>
 </nav></div></header>`;
   const bottom = `<footer><div class="wrap">© 2026 Hindustan Azhari Foundation · Hope for People · <a href="https://www.instagram.com/hindustanazharifoundation" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/share/1JaBMzHNDM/" target="_blank" rel="noopener">Facebook</a> · <a href="https://wa.me/917278904786?text=Hello%20Hindustan%20Azhari%20Foundation" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://whatsapp.com/channel/0029VbCZEJDAzNbvonL2uA29" target="_blank" rel="noopener">Channel</a> · <a href="https://youtube.com/@hindustanazharifoundation?si=QUjRB6jg6p4l9Pss" target="_blank" rel="noopener">YouTube</a> · <a href="${h}#suggest">Suggestion box</a></div></footer>
 <a class="wafab" href="https://whatsapp.com/channel/0029VbCZEJDAzNbvonL2uA29" target="_blank" rel="noopener" aria-label="Join our WhatsApp channel" title="Join our WhatsApp channel"><svg><use href="#i-wa"/></svg></a>
 <div id="lb" role="dialog" aria-label="Photo viewer"><button class="x" aria-label="Close">×</button><button class="pv" aria-label="Previous">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="nx" aria-label="Next">›</button></div>`;
   document.body.insertAdjacentHTML('afterbegin', top);
   document.body.insertAdjacentHTML('beforeend', bottom);
+
+  // donate: online donations coming soon
+  $('dnb').onclick = () => {
+    let t = $('dnt');
+    if (!t) { document.body.insertAdjacentHTML('beforeend', '<div id="dnt" role="status" style="position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:9999;background:#fff;color:#222;border:2px solid #d4a017;border-radius:14px;padding:18px 26px;font:600 17px sans-serif;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:90vw">Online donation is coming soon.<br><span style="font-weight:400;font-size:15px">Stay tuned! 🙏</span></div>'); t = $('dnt'); }
+    t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3500);
+  };
 
   // menu + dropdowns
   const mb = $('mb'), ln = document.querySelector('.links');
