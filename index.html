@@ -1,224 +1,148 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>HAF Admin</title>
-<link rel="icon" href="../logo.jpg">
-<link rel="stylesheet" href="admin.css">
+<title>Hindustan Azhari Foundation – Hope for People</title>
+<meta name="description" content="Hindustan Azhari Foundation is a non-profit charity serving humanity through food, education and healthcare support. Hope for People.">
+<link rel="icon" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head><body>
-<p class="card mut" id="cfgwarn" hidden>Firebase is not set up yet. Open <code>firebase-config.js</code> in the main folder and paste your config.</p>
-
-<div id="login" class="card narrow">
-  <img src="../logo.jpg" alt="" class="lg">
-  <h1>HAF Admin</h1>
-  <label>Password<input id="pw" type="password" autocomplete="current-password" autofocus></label>
-  <button id="go" class="b">Log in</button>
-  <p class="msg" id="lmsg"></p>
+<main id="top">
+<div class="hero"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="wrap">
+<div><a class="newtag" href="hafacademy"><b>NEW</b> We are introducing HAF Academy →</a><h1>Hope for People</h1>
+<p>Hindustan Azhari Foundation serves humanity: food for the hungry, education for children, and care for families who need it most.</p>
+<a class="btn" href="#contact">Join or support us</a> <a class="btn o" href="work.html?w=education-initiatives">See our work</a> <a class="btn ac" href="hafacademy">Explore HAF Academy</a></div>
+<div class="hl"><img src="logo.jpg" alt="Hindustan Azhari Foundation logo"></div>
 </div>
+<svg class="wave w2" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40Q180 0 360 40T720 40T1080 40T1440 40V80H0Z"/></svg><svg class="wave w1" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50Q180 10 360 50T720 50T1080 50T1440 50V80H0Z"/></svg></div>
 
-<div id="app" hidden>
-  <header><b>HAF Admin</b>
-    <div class="modesw" role="tablist" aria-label="Which website"><button class="ms on" data-m="site" role="tab">Main Site</button><button class="ms" data-m="acad" role="tab">HAF Academy</button></div>
-    <span><a id="vsite" href="../index.html" target="_blank">View site</a> <button id="out" class="b s">Log out</button></span></header>
-  <main id="siteMode">
-    <div class="tabs"><button class="t on" data-t="ph">Photos</button><button class="t" data-t="aw">Awards</button><button class="t" data-t="tm">Team</button><button class="t" data-t="wk">Our Work</button><button class="t" data-t="ev">Events</button><button class="t" data-t="ar">Reports</button><button class="t" data-t="lg">Legal</button><button class="t" data-t="fp">Future Plan</button><button class="t" data-t="pt">Partners</button><button class="t" data-t="sug">Suggestions</button></div>
+<section id="about"><div class="wrap narrow">
+<h2>Humanity Service, Our Ultimate Goal</h2>
+<p>Hindustan Azhari Foundation (HAF) is a non-profit charitable organisation committed to serving humanity and creating positive change in society. We work to build a more educated, healthy, compassionate and inclusive society where every person can live with dignity and hope.</p>
+<p>We believe humanity has no boundaries, and that helping people in need is one of society’s greatest responsibilities. Through our welfare initiatives we support underprivileged communities, empower individuals and improve lives.</p>
+<p>We create opportunities for children through education, support vulnerable families with food and welfare programmes, promote healthcare awareness, and encourage young people and women towards education, skills and self-reliance.</p>
+<p class="goal">Even a small act of kindness can make a big difference.</p>
+<p><a class="btn" href="story.html">Read our story →</a></p>
+</div></section>
 
-    <section id="ph" class="card">
-      <h2>Upload photos</h2>
-      <label>Programme (gallery page)<select id="pcat"></select></label>
-      <label>Choose photos (you can select many)<input id="files" type="file" accept="image/*" multiple></label>
-      <label>Caption (optional, applies to all selected)<input id="capt" type="text" maxlength="120"></label>
-      <button id="up" class="b">Upload</button>
-      <p class="msg" id="umsg"></p>
-      <h2>Gallery photos</h2>
-      <p class="mut">Photos only show on the gallery page of their programme. Old photos have "No category": pick one for each from its dropdown.</p>
-      <label>Show<select id="pfil"></select></label>
-      <div id="plist" class="pgrid"></div>
-    </section>
+<section id="vision" class="vis"><div class="wrap narrow">
+<h2>Our Vision</h2>
+<p>A society where every individual, whatever their background or financial condition, has equal access to education, healthcare, opportunities and a dignified life.</p>
+<p>A future where no child is deprived of education, no family goes hungry, no one is left without basic healthcare support, and every woman and young person can become educated, skilled and self-reliant.</p>
+<p class="tag">A Better Society, A Brighter Future and Humanity for All.</p>
+</div></section>
 
-    <section id="aw" class="card" hidden>
-      <h2>Upload Awards &amp; Recognition photos</h2>
-      <p class="mut">These show on the "Awards &amp; Recognition" page (Gallery menu). They are separate from the programme gallery photos.</p>
-      <label>Choose photos (you can select many)<input id="awf" type="file" accept="image/*" multiple></label>
-      <label>Award title / caption (optional, applies to all selected; you can edit each one later)<input id="awc" type="text" maxlength="120"></label>
-      <button id="awup" class="b">Upload</button>
-      <p class="msg" id="awmsg"></p>
-      <h2>Awards on the site</h2>
-      <div id="awlist"></div>
-    </section>
-
-    <section id="tm" class="card" hidden>
-      <h2>Add person</h2>
-      <label>Team page<select id="tg"></select></label>
-      <label>Name<input id="tn" maxlength="80"></label>
-      <label>Description<textarea id="td" rows="3" maxlength="600" placeholder="e.g. President, short introduction"></textarea></label>
-      <label>Photo (optional)<input id="tp" type="file" accept="image/*"></label>
-      <label>Order (lower number appears first)<input id="to" type="number" value="10"></label>
-      <button id="tadd" class="b">Add</button>
-      <p class="msg" id="tmsg"></p>
-      <h2>People</h2>
-      <label>Show team<select id="tf"></select></label>
-      <button id="seedm" class="b s" hidden>Import current founders into Management Team</button>
-      <div id="tlist"></div>
-    </section>
-
-    <section id="wk" class="card" hidden>
-      <h2>Our Work pages</h2>
-      <p class="mut">Edit the text and photos shown on each Our Work page. Use a new line in the text box for a new paragraph.</p>
-      <label>Page<select id="wsel"></select></label>
-      <label>Description<textarea id="wd" rows="12" maxlength="20000"></textarea></label>
-      <button id="wsave" class="b">Save</button> <button id="wreset" class="b d">Reset to default text</button>
-      <p class="msg" id="wmsg"></p>
-      <h2>Photos for this page</h2>
-      <label>Choose photos (you can select many)<input id="wpf" type="file" accept="image/*" multiple></label>
-      <button id="wpup" class="b">Upload</button>
-      <p class="msg" id="wpmsg"></p>
-      <div id="wplist" class="pgrid"></div>
-    </section>
-
-    <section id="ev" class="card" hidden>
-      <h2>Add programme / event</h2>
-      <label>Type<select id="es"></select></label>
-      <label>Title<input id="et" maxlength="120" placeholder="e.g. Free Health Camp"></label>
-      <label>Short description<textarea id="ed" rows="3" maxlength="300"></textarea></label>
-      <label>YouTube link (optional)<input id="ey" maxlength="300" placeholder="https://youtube.com/..."></label>
-      <label id="epw">Poster image<input id="ep" type="file" accept="image/*"></label>
-      <label id="epdw" hidden>PDF report (up to 10 MB) – for Completed projects<input id="epd" type="file" accept="application/pdf"></label>
-      <button id="eup" class="b">Add event</button>
-      <p class="msg" id="emsg"></p>
-      <h2>Events on the site</h2>
-      <p class="mut">Upcoming / Ongoing use a poster image. Completed projects use a PDF instead. Change the type to move a programme between them.</p>
-      <div id="elist"></div>
-    </section>
-
-    <section id="ar" class="card" hidden>
-      <h2>Add audit / financial report (PDF)</h2>
-      <label>Type<select id="art"></select></label>
-      <label>Heading<input id="arh" maxlength="100" placeholder="e.g. Financial Year 2025-26"></label>
-      <label>PDF file (up to 10 MB)<input id="arf" type="file" accept="application/pdf"></label>
-      <button id="arup" class="b">Add report</button>
-      <p class="mut">Shown on the Legal &amp; Compliance page: 2 at first (latest year first) and a "View more" button for the rest.</p>
-      <p class="msg" id="armsg"></p>
-      <h2>Reports on the site</h2>
-      <div id="arlist"></div>
-    </section>
-
-    <section id="lg" class="card" hidden>
-      <h2>Legal &amp; Compliance details</h2>
-      <p class="mut">These show on the Legal &amp; Compliance page. Leave 12A / 80G / CSR / FCRA empty until you have them.</p>
-      <div id="lgf"></div>
-      <button id="lgsave" class="b">Save</button>
-      <p class="msg" id="lgmsg"></p>
-    </section>
-
-    <section id="fp" class="card" hidden>
-      <h2>Future Plans: image</h2>
-      <div id="fpprev" class="fpprev"></div>
-      <label>Choose an image (adds a new one or replaces the current one)<input id="fpf" type="file" accept="image/*"></label>
-      <button id="fpup" class="b">Upload / Replace image</button> <button id="fpdel" class="b d">Delete image</button>
-      <label>Caption under the image (leave empty for no caption)<input id="fpc" maxlength="150"></label>
-      <button id="fpcs" class="b s">Save caption</button>
-      <p class="msg" id="fpmsg"></p>
-      <h2>Future Plans: project PDF</h2>
-      <p class="mut">A button under the image opens this PDF so people can see how and what the project will do.</p>
-      <p class="mut" id="fppinfo"></p>
-      <label>PDF file (up to 10 MB)<input id="fppf" type="file" accept="application/pdf"></label>
-      <button id="fppup" class="b">Upload / Replace PDF</button> <button id="fppdel" class="b d">Delete PDF</button>
-      <p class="msg" id="fppmsg"></p>
-    </section>
-
-    <section id="pt" class="card" hidden>
-      <h2>Add supporter / partner logo</h2>
-      <label>Logo (shown as a circle in the auto-sliding Partners strip on the home page)<input id="ptf" type="file" accept="image/*"></label>
-      <div class="row cr"><input id="pto" type="number" value="10" aria-label="Order"><button id="ptadd" class="b">Add logo</button></div>
-      <p class="mut">Only the logo is needed. Lower order number appears first.</p>
-      <p class="msg" id="ptmsg"></p>
-      <h2>Supporters &amp; partners on the site</h2>
-      <div id="ptlist"></div>
-    </section>
-
-    <section id="sug" class="card" hidden>
-      <h2>Suggestions from visitors</h2>
-      <p class="mut">Private. Only visible here, never on the website.</p>
-      <p class="msg" id="smsg"></p>
-      <div id="slist"></div>
-    </section>
-  </main>
-
-  <main id="acadMode" hidden>
-    <div class="tabs"><button class="at on" data-a="ac">Courses</button><button class="at" data-a="ct">Categories</button><button class="at" data-a="of">Office &amp; map</button><button class="at" data-a="en">Enrolments</button></div>
-
-    <section id="ac" class="card">
-      <h2 id="cfh">Add a course</h2>
-      <p class="mut">Only courses marked "Show on website" appear on the HAF Academy page. There is no limit on the text length.</p>
-      <label>Course title *<input id="ctitle" maxlength="150" placeholder="e.g. Basic Computer Course"></label>
-      <div class="f3"><label>Category *<select id="ccatsel"></select></label><label>Department / sub-group (optional)<input id="cdept" maxlength="80" placeholder="e.g. Spoken English, School, MS Office"></label><span></span></div>
-      <label>Course photo<input id="cphoto" type="file" accept="image/*"></label>
-      <div id="cprev" class="fpprev"></div>
-      <label id="crmw" hidden class="chk"><input type="checkbox" id="crm"> Remove the current photo</label>
-      <label>Short summary (shown on the course card)<input id="cshort" placeholder="One or two lines"></label>
-      <label>Full details (no limit; a new line starts a new paragraph)<textarea id="cdesc" rows="12"></textarea></label>
-      <div class="f3"><label>Duration<input id="cdur" placeholder="e.g. 3 months"></label><label>Fees<input id="cfee" placeholder="e.g. Free / Rs 500 per month"></label><label>Eligibility / minimum age<input id="celig" placeholder="e.g. 12 years and above"></label></div>
-      <label>Syllabus (one topic per line)<textarea id="csyl" rows="6"></textarea></label>
-            <h2>Admission</h2>
-      <p class="mut">Visitors can apply only while admission is open and today is between the two dates (Indian dates). Leave a date empty for no limit.</p>
-      <div class="f3"><label class="chk"><input type="checkbox" id="cadm" checked> Admission is open</label><label>Admission starts<input id="cstart" type="date"></label><label>Admission ends (last day)<input id="cend" type="date"></label></div>
-      <div class="f3"><label>Order (lower shows first)<input id="cord" type="number" value="10"></label><label class="chk"><input type="checkbox" id="cpub" checked> Show on website</label></div>
-      <button id="csave" class="b">Save course</button> <button id="ccancel" class="b s d" hidden>Cancel editing</button>
-      <p class="msg" id="cmsg"></p>
-      <h2>Your courses</h2>
-      <div id="clist"></div>
-      <div class="more" id="clmore"></div>
-    </section>
-
-    <section id="ct" class="card" hidden>
-      <h2>Categories</h2>
-      <p class="mut">The 5 standard categories are always there (you can rename them or change their order). Courses are placed inside categories, and visitors choose a category first. The code (2 to 4 letters) is used in the Application ID, e.g. <code>HAF-CMP-2027-0001</code>.</p>
-      <div class="f3"><label>Category name<input id="kname" maxlength="80"></label><label>Code (e.g. CMP)<input id="kcode" maxlength="4"></label><label>Order<input id="kord" type="number" value="10"></label></div>
-      <label>Short description (optional)<input id="kdesc" maxlength="200"></label>
-      <button id="kadd" class="b">Add category</button>
-      <p class="msg" id="kmsg"></p>
-      <h2>Your categories</h2>
-      <div id="klist"></div>
-    </section>
-
-    <section id="of" class="card" hidden>
-      <h2>Office &amp; map</h2>
-      <p class="mut">Shown to a student on the "Application submitted" screen, so they know where to come for the admit card and other formalities.</p>
-      <label>Office address<textarea id="ofaddr" rows="3" maxlength="400"></textarea></label>
-      <label>Google Maps link (open the place in Google Maps, click Share, copy the link). If empty, a map link is made from the address.<input id="ofmap" maxlength="500" placeholder="https://maps.app.goo.gl/..."></label>
-      <div class="f3"><label>Office timing<input id="ofhrs" maxlength="100" placeholder="e.g. Mon to Sat, 10 AM to 5 PM"></label><label>Office phone<input id="ofphone" maxlength="30"></label><span></span></div>
-      <label>Please bring (one item per line, optional)<textarea id="ofnote" rows="4" maxlength="2000" placeholder="e.g. Passport size photograph&#10;Age proof"></textarea></label>
-      <button id="ofsave" class="b">Save</button>
-      <p class="msg" id="ofmsg"></p>
-    </section>
-
-    <section id="en" class="card" hidden>
-      <h2>Enrolments</h2>
-      <p class="mut">Everyone who enrols on the HAF Academy page appears here. The details are locked (encrypted) so that nobody else can read them, even though the database is public.</p>
-      <p class="msg" id="emsg2"></p>
-
-      <div id="esetup" hidden>
-        <p><b>One-time setup:</b> choose a passphrase. You will type it here to open the enrolments. <b>Write it down: if it is forgotten, the enrolments cannot be recovered.</b> Enrolment on the website starts working after this step.</p>
-        <label>New passphrase (at least 8 characters)<input id="epass" type="password" autocomplete="new-password"></label>
-        <label>Repeat passphrase<input id="epass2" type="password" autocomplete="new-password"></label>
-        <button id="esetbtn" class="b">Set up and open enrolment</button>
-      </div>
-
-      <div id="elock" hidden>
-        <label>Passphrase<input id="enpw" type="password" autocomplete="current-password"></label>
-        <button id="eunlock" class="b">Open enrolments</button>
-      </div>
-
-      <div id="eopen" hidden>
-        <div class="row cr"><select id="efil" aria-label="Course"></select><select id="estf" aria-label="Status"></select><button id="erefresh" class="b s">Refresh</button><button id="ecsv" class="b s">Download Excel (CSV)</button><button id="elockb" class="b s d">Lock</button></div>
-        <p class="mut" id="ecount"></p>
-        <p class="msg" id="emsg3"></p>
-        <div id="enlist"></div>
-        <div class="more" id="emore"></div>
-      </div>
-    </section>
-  </main>
+<section id="values"><div class="wrap">
+<h2>Our Core Values</h2>
+<div class="vals">
+<div class="v"><b>❤️</b><h3>Humanity</h3><p>Serving humanity with kindness, care and compassion.</p></div>
+<div class="v"><b>⚖️</b><h3>Equality</h3><p>Respecting every individual with equal dignity and opportunities.</p></div>
+<div class="v"><b>🛡️</b><h3>Integrity</h3><p>Maintaining honesty, sincerity and strong moral principles.</p></div>
+<div class="v"><b>👁️</b><h3>Transparency</h3><p>Ensuring accountability and openness in every activity.</p></div>
+<div class="v"><b>🎓</b><h3>Empowerment</h3><p>Creating opportunities through education and skill development.</p></div>
+<div class="v"><b>🤝</b><h3>Unity</h3><p>Working together to build a stronger and better society.</p></div>
+<div class="v"><b>💚</b><h3>Compassion</h3><p>Understanding and supporting people in need.</p></div>
+<div class="v"><b>🌍</b><h3>Social Responsibility</h3><p>Contributing towards positive and sustainable social change.</p></div>
 </div>
-<script type="module" src="admin.js"></script>
+<p class="motto">Humanity First – Service Always – Hope for Everyone.</p>
+</div></section>
+
+
+<section id="future" class="alt"><div class="wrap fp"><figure id="fpfig"><img class="zoomable" id="fpimg" src="kidzee.jpg" alt="Concept design of the planned HAF Kidzee early learning centre" loading="lazy"><figcaption id="fpcap">Concept design of our planned HAF Kidzee centre</figcaption><p class="fpb" id="fpb" hidden><button class="btn" id="fppdf" type="button">View project PDF →</button></p></figure><div>
+<h2>Our Future Plans &amp; Initiatives</h2>
+<p class="lead">Building a Strong Foundation for a Brighter Future</p>
+<p>At Hindustan Azhari Foundation, we believe that every child deserves a strong educational foundation and equal opportunities to grow.</p>
+<div class="fpc"><h3>1. Free Early Childhood Learning Centre (Kidzee Concept)</h3><p>Our vision is to establish a free early childhood learning centre where young children can develop basic learning abilities, creativity, confidence and essential life skills in a supportive environment.</p></div>
+<div class="fpc"><h3>2. Advanced Computer Education</h3><p>We aim to provide advanced computer education and practical digital skills to children and young people, helping them become confident, skilled and future-ready.</p></div>
+<blockquote>“We welcome CSR partnerships and collaborative support to turn these educational dreams into reality.”</blockquote>
+<p class="goal">Hope for People – Building Brighter Futures.</p>
+<p><a class="btn" href="#csr">Partner with us</a></p>
+</div></div></section>
+
+<section id="csr" class="alt"><div class="wrap">
+<h2>CSR &amp; Corporate Partnerships</h2>
+<p class="lead">Together, We Can Create a Better Tomorrow!</p>
+<p>Hindustan Azhari Foundation welcomes partnerships with corporate organisations, companies, businesses and institutions to create meaningful and sustainable social impact.</p>
+<p>Our mission is to serve humanity by supporting underprivileged communities and creating opportunities for a better future.</p>
+<h3 class="mh">Our CSR Focus Areas</h3>
+<div class="focus">
+<div class="v"><b>📚</b><h3>Education &amp; Skill Development</h3><p>Promoting education, learning opportunities and skill development for children and youth.</p></div>
+<div class="v"><b>🏥</b><h3>Healthcare &amp; Medical Support</h3><p>Organising free health check-up camps and supporting access to essential healthcare services.</p></div>
+<div class="v"><b>🍱</b><h3>Food Distribution</h3><p>Providing food and essential support to underprivileged and needy communities.</p></div>
+<div class="v"><b>🤝</b><h3>Social Welfare &amp; Community Development</h3><p>Working towards the welfare, dignity and empowerment of communities.</p></div>
+<div class="v"><b>👧</b><h3>Child Development</h3><p>Creating opportunities for children’s education, growth and overall development.</p></div>
+</div>
+<h3 class="mh">Why Partner With Us?</h3>
+<p>We believe that meaningful change is possible through collective efforts. By joining hands with Hindustan Azhari Foundation, corporate organisations can contribute towards community welfare and sustainable development.</p>
+<h3 class="mh">Let’s Work Together!</h3>
+<p>We invite corporate organisations, businesses and institutions to collaborate with us and become a part of our mission to serve humanity.</p>
+<p><a class="btn" href="mailto:hindustanazharifoundation@gmail.com?subject=CSR%20Partnership%20Enquiry">Email us to partner</a> <a class="btn wa" href="https://wa.me/917278904786?text=Hello%2C%20we%20are%20interested%20in%20a%20CSR%20partnership%20with%20Hindustan%20Azhari%20Foundation" target="_blank" rel="noopener">WhatsApp us</a></p>
+<p class="goal">Your Support. Our Commitment. A Better Tomorrow.</p>
+</div></section>
+
+<section id="tax"><div class="wrap">
+<h2>Tax Benefits &amp; Donor Confidence</h2>
+<p class="lead">Every rupee you donate is a promise — and we honour it with complete transparency.</p>
+<div class="focus">
+<div class="v"><b>💰</b><h3>Save Tax, Save Lives</h3><p>Your donation is eligible for tax deduction under Section 80G of the Income Tax Act. Give with heart, and save on tax too.</p></div>
+<div class="v"><b>🧾</b><h3>100% Transparent</h3><p>You will receive an official donation receipt for every donation. 80G &amp; 12A details are shared on your receipt for complete peace of mind.</p></div>
+<div class="v"><b>✅</b><h3>100% Accountable</h3><p>Your contribution is used only for real work — education, help for the needy, and community welfare. No misuse. No hidden use.</p></div>
+</div>
+<p class="goal">Your Trust Is Our Biggest Strength.</p>
+<p class="goal">Hope for People – Every Contribution Makes a Difference.</p>
+</div></section>
+
+<section id="belief" class="belief"><div class="wrap narrow">
+<h2>Our Belief – Together We Can!</h2>
+<p>“Every task seems difficult until we make an effort to accomplish it. With determination, courage and continuous efforts, even the most challenging goals become achievable.</p>
+<p>What may seem difficult individually becomes easier when we work together. When people unite with a shared purpose, great things become possible.</p>
+<p>Let’s join hands, overcome challenges and work together to build a better society and a brighter future for everyone.”</p>
+<p class="tag">Together, We Can. Together, We Will.</p>
+</div></section>
+
+<section id="valued" class="alt"><div class="wrap">
+<h2>Our Supporters &amp; Partners</h2>
+<div class="wish">
+<p class="dear">Dear Well-Wishers &amp; Supporters,</p>
+<p>Great missions are never achieved alone. They become possible when people come together with kindness, trust and a shared purpose.</p>
+<p>Your support for Hindustan Azhari Foundation is more than a contribution – it is a ray of hope for a child seeking education, a family in need and a person waiting for help.</p>
+<p>Every act of support brings us one step closer to a better society. We may not be able to change the entire world overnight, but together, we can change someone's entire world.</p>
+<p>Our journey has just begun, and we sincerely hope you will continue to stand with us in this mission of humanity.</p>
+<p class="goal">Together, We Can Make the Impossible Possible.</p>
+</div>
+<div class="plogos" id="plogos"><div class="ptrack" id="ptrack"></div></div>
+<p style="margin-top:22px;text-align:center"><a class="btn vm" href="partners.html">View all partners →</a> <a class="btn" href="index.html#csr">Become a partner</a></p>
+</div></section>
+
+<section id="suggest"><div class="wrap narrow">
+<h2>Suggestion Box</h2>
+<p>Have an idea or feedback that can help us improve? Tell us. Your message goes privately to our team and is never shown on this website.</p>
+<form id="sf" class="sf" novalidate>
+<label>Your suggestion *<textarea id="sm" rows="5" maxlength="1000" required></textarea></label>
+<div class="f2"><label>Name (optional)<input id="sn" maxlength="80" autocomplete="name"></label><label>Phone or email (optional)<input id="sc" maxlength="100"></label></div>
+<input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+<button class="btn" type="submit" id="sb">Send suggestion</button>
+<div id="sx" class="sx" role="status"></div>
+</form></div></section>
+
+<section id="contact" class="alt"><div class="wrap ct"><div>
+<h2>Get in touch</h2>
+<p>Want to volunteer, donate or bring us to a community that needs help? Reach us on social media.</p>
+<ul class="cl">
+<li><span class="ci c-wa"><svg><use href="#i-wa"/></svg></span><div><b>WhatsApp</b><a href="https://wa.me/917278904786?text=Hello%20Hindustan%20Azhari%20Foundation" target="_blank" rel="noopener">Chat on 7278904786</a></div></li>
+<li><span class="ci c-wa"><svg><use href="#i-wa"/></svg></span><div><b>WhatsApp Channel</b><a href="https://whatsapp.com/channel/0029VbCZEJDAzNbvonL2uA29" target="_blank" rel="noopener">Join our channel</a></div></li>
+<li><span class="ci c-ig"><svg><use href="#i-ig"/></svg></span><div><b>Instagram</b><a href="https://www.instagram.com/hindustanazharifoundation" target="_blank" rel="noopener">@hindustanazharifoundation</a></div></li>
+<li><span class="ci c-fb"><svg><use href="#i-fb"/></svg></span><div><b>Facebook</b><a href="https://www.facebook.com/share/1JaBMzHNDM/" target="_blank" rel="noopener">Hindustan Azhari Foundation</a></div></li>
+<li><span class="ci c-yt"><svg><use href="#i-yt"/></svg></span><div><b>YouTube</b><a href="https://youtube.com/@hindustanazharifoundation?si=QUjRB6jg6p4l9Pss" target="_blank" rel="noopener">@hindustanazharifoundation</a></div></li>
+</ul>
+</div><div><h2>Contact us</h2>
+<ul class="cl">
+<li><span class="ci c-pin"><svg><use href="#i-pin"/></svg></span><div><b>Address</b>51/1 Bashiruddin Munshi Lane, Howrah 711101, West Bengal</div></li>
+<li><span class="ci c-ph"><svg><use href="#i-ph"/></svg></span><div><b>Phone</b><a href="tel:+917998205786">7998205786</a> · <a href="tel:+917278904786">7278904786</a> · <a href="tel:+917998034786">7998034786</a></div></li>
+<li><span class="ci c-mail"><svg><use href="#i-mail"/></svg></span><div><b>Email</b><a href="mailto:hindustanazharifoundation@gmail.com">hindustanazharifoundation@gmail.com</a></div></li>
+</ul>
+<div class="gmap"><iframe src="https://www.google.com/maps?q=51%2F1+Bashiruddin+Munshi+Lane%2C+Howrah+711101%2C+West+Bengal&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Hindustan Azhari Foundation on Google Maps"></iframe></div>
+</div></div></section>
+</main>
+<script type="module" src="script.js"></script>
 </body></html>
